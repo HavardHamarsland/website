@@ -226,6 +226,7 @@ def build(hits):
             url = link(hit, entity)
             if norm_url(url) in media_urls or norm_title(title) in media_titles:
                 continue                                   # already in the hand-written list
+            title = re.sub(r"\s+\|\s+[^|]{1,30}$", "", title)   # drop a trailing " | DN" style site suffix
             ctx = get(entity, "reference", "publicationContext", default={})
             outlet = clean(get(ctx, "partOf", 0, "seriesName") or ctx.get("disseminationChannel") or ctx.get("name"))
             media.append({
