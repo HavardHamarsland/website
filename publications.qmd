@@ -42,9 +42,6 @@ listing:
 <h1>Publications</h1>
 ```
 
-::: {.hh-lead}
-All my peer-reviewed papers, grouped by the question they address and newest first, each with a one-line takeaway. The complete record, including other outputs, is on [NVA]({{< var links.nva_list >}}).
-:::
 :::
 
 ::: {#pubs-recent}

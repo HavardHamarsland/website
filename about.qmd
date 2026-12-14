@@ -68,7 +68,7 @@ For event organisers, editors and journalists. Use whichever length fits.
 [Short]{.hh-bio-label} [About 50 words]{.hh-bio-words} `<button type="button" class="hh-copy">Copy</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer and part of the leadership team of the Trainome research group. He studies why people respond so differently to the same training, and how to improve both the training and people's ability to respond to it.
+Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer and part of the leadership team of the [Trainome]({{< var links.trainome >}}) research group. He studies why people respond so differently to the same training, and how to improve both the training and people's ability to respond to it.
 :::
 :::
 
@@ -77,7 +77,7 @@ Håvard Hamarsland is an associate professor of exercise physiology at the Unive
 [Medium]{.hh-bio-label} [About 150 words]{.hh-bio-words} `<button type="button" class="hh-copy">Copy</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer, and part of the leadership team of the Trainome research group. He completed his master's degree and PhD (2017) at the Norwegian School of Sport Sciences. There, his experiments on protein supplementation and strength training showed large differences in how individuals respond to the same intervention. That observation now defines his research.
+Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer, and part of the leadership team of the [Trainome]({{< var links.trainome >}}) research group. He completed his master's degree and PhD (2017) at the Norwegian School of Sport Sciences. There, his experiments on protein supplementation and strength training showed large differences in how individuals respond to the same intervention. That observation now defines his research.
 
 He combines long-term training studies with muscle biopsies, DXA, ultrasound and strength testing, molecular analyses of muscle tissue, and statistical methods that separate true individual responses from measurement error and day-to-day fluctuation. His work covers three connected questions: why responses differ, how the training stimulus can be made more effective, and how people's ability to respond can be improved, in both strength and endurance training. He teaches exercise physiology at bachelor's and master's level.
 :::
@@ -88,7 +88,7 @@ He combines long-term training studies with muscle biopsies, DXA, ultrasound and
 [Long]{.hh-bio-label} [About 300 words]{.hh-bio-words} `<button type="button" class="hh-copy">Copy</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer, and part of the leadership team of the Trainome research group.
+Håvard Hamarsland is an associate professor of exercise physiology at the University of Inland Norway (INN) in Lillehammer, and part of the leadership team of the [Trainome]({{< var links.trainome >}}) research group.
 
 He came to science through sport, mainly judo, and studied at the Norwegian School of Sport Sciences, where he completed his master's degree and, in 2017, his PhD. His doctoral work tested whether protein supplementation could enhance adaptations to strength training. Across those experiments, the most striking result was not an average effect but how differently individuals responded to the same programme. That observation has shaped his research ever since.
 
@@ -105,7 +105,7 @@ He teaches exercise physiology at bachelor's and master's level.
 [Kort]{.hh-bio-label} [Ca. 50 ord]{.hh-bio-words} `<button type="button" class="hh-copy">Kopier</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen Trainome. Han forsker på hvorfor folk responderer så ulikt på den samme treningen, og hvordan både treningen og den enkeltes evne til å respondere kan forbedres.
+Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen [Trainome]({{< var links.trainome >}}). Han forsker på hvorfor folk responderer så ulikt på den samme treningen, og hvordan både treningen og den enkeltes evne til å respondere kan forbedres.
 :::
 :::
 
@@ -114,7 +114,7 @@ Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i I
 [Middels]{.hh-bio-label} [Ca. 150 ord]{.hh-bio-words} `<button type="button" class="hh-copy">Kopier</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen Trainome. Han tok master og doktorgrad (2017) ved Norges idrettshøgskole. Der viste forsøkene hans med proteintilskudd og styrketrening store forskjeller i hvordan enkeltpersoner responderer på det samme opplegget. Den observasjonen preger forskningen hans i dag.
+Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen [Trainome]({{< var links.trainome >}}). Han tok master og doktorgrad (2017) ved Norges idrettshøgskole. Der viste forsøkene hans med proteintilskudd og styrketrening store forskjeller i hvordan enkeltpersoner responderer på det samme opplegget. Den observasjonen preger forskningen hans i dag.
 
 Han kombinerer langvarige treningsstudier med muskelbiopsier, DXA, ultralyd og styrketesting, molekylære analyser av muskelvev og statistiske metoder som skiller reelle individuelle responser fra målefeil og svingninger fra dag til dag. Arbeidet hans dreier seg om tre sammenhengende spørsmål: hvorfor responsen varierer, hvordan treningsstimulusen kan gjøres mer effektiv, og hvordan evnen til å respondere kan forbedres, både ved styrke- og utholdenhetstrening. Han underviser i idrettsfysiologi på bachelor- og masternivå.
 :::
@@ -125,7 +125,7 @@ Han kombinerer langvarige treningsstudier med muskelbiopsier, DXA, ultralyd og s
 [Lang]{.hh-bio-label} [Ca. 300 ord]{.hh-bio-words} `<button type="button" class="hh-copy">Kopier</button>`{=html}
 :::
 ::: {.hh-bio-text}
-Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen Trainome.
+Håvard Hamarsland er førsteamanuensis i idrettsfysiologi ved Universitetet i Innlandet (INN) på Lillehammer og sitter i ledergruppen i forskningsgruppen [Trainome]({{< var links.trainome >}}).
 
 Han kom inn i forskningen gjennom idretten, først og fremst judo, og studerte ved Norges idrettshøgskole, der han tok master og i 2017 doktorgrad. Doktorgradsarbeidet undersøkte om proteintilskudd kunne forsterke tilpasningene til styrketrening. Det mest slående i disse forsøkene var ikke en gjennomsnittseffekt, men hvor ulikt folk responderte på det samme programmet. Den observasjonen har preget forskningen hans siden.
 

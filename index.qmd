@@ -120,7 +120,7 @@ Nutrition, age, metabolic health and the muscle biology that sets the capacity t
 <h2 class="hh-display">Research group</h2>
 ```
 
-I'm part of the leadership team of Trainome, a research group at INN that studies how muscle adapts to training and why responses differ between people.
+I'm part of the leadership team of [Trainome]({{< var links.trainome >}}), a research group at INN that studies how muscle adapts to training and why responses differ between people.
 :::
 
 :::
