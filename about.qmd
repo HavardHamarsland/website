@@ -160,7 +160,7 @@ Han underviser i idrettsfysiologi på bachelor- og masternivå.
 :::
 
 ::: {.hh-intro}
-Episodes I have taken part in, mostly on *Trening*, the podcast from INN's section for health and exercise physiology. All are in Norwegian. The one closest to my research is [Hvorfor responderer vi så ulikt på styrketrening?](https://www.spreaker.com/episode/52043024)
+Episodes I have taken part in, mostly on *Trening*, the podcast from INN's section for health and exercise physiology. All are in Norwegian.
 :::
 
 ::: {#podcast-list}
