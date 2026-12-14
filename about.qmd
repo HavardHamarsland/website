@@ -55,7 +55,7 @@ Outside work, I spend time with my partner and two kids, renovate too many house
 [Bios to copy]{.hh-section-title}
 
 ```{=html}
-<div class="hh-langswitch" role="group" aria-label="Bio language">
+<div class="hh-langswitch" role="group" aria-label="Language for bios and media">
   <button type="button" class="hh-lang" data-lang="en" aria-pressed="true">English</button>
   <button type="button" class="hh-lang" data-lang="no" aria-pressed="false">Norsk</button>
 </div>
@@ -172,11 +172,23 @@ Episodes I have taken part in, mostly on *Trening*, the podcast from INN's secti
 :::
 
 ::: {.hh-grid-2}
-::: {.hh-panel lang="nb"}
+::: {.hh-panel}
 ```{=html}
 <h2 class="hh-display">For media</h2>
 ```
 
+::: {.hh-lang-block data-lang="en" lang="en-GB"}
+I'm happy to comment on:
+
+- strength training and muscle growth
+- why people get different results from the same training
+- protein and supplements for training
+- training and muscle in older adults
+
+Get in touch by email: [{{< var links.email_text >}}]({{< var links.email >}})
+:::
+
+::: {.hh-lang-block data-lang="no" lang="nb" hidden=""}
 Jeg stiller gjerne opp om:
 
 - styrketrening og muskelvekst
@@ -185,6 +197,7 @@ Jeg stiller gjerne opp om:
 - trening og muskler hos eldre
 
 Ta kontakt på e-post: [{{< var links.email_text >}}]({{< var links.email >}})
+:::
 :::
 
 ::: {.hh-panel}

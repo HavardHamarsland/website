@@ -9,7 +9,7 @@
       sw.querySelectorAll('.hh-lang').forEach(function (b) {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
-      document.querySelectorAll('.hh-bio-set').forEach(function (set) {
+      document.querySelectorAll('.hh-bio-set, .hh-lang-block').forEach(function (set) {
         set.hidden = set.getAttribute('data-lang') !== lang;
       });
     });

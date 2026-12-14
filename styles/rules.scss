@@ -193,7 +193,7 @@ a:hover { color: var(--hh-red); }
 }
 .hh-lang[aria-pressed="true"] { background: var(--hh-ink); color: var(--hh-on-ink); }
 .hh-bio-set { display: flex; flex-direction: column; gap: 12px; }
-.hh-bio-set[hidden] { display: none; }
+.hh-bio-set[hidden], .hh-lang-block[hidden] { display: none; }
 .hh-bio { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 20px 22px; }
 .hh-bio-head { flex: 0 0 150px; }
 .hh-bio-head p { margin: 0; }
