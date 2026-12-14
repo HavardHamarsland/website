@@ -1,0 +1,112 @@
+---
+image: assets/img/og.jpg
+pagetitle: "Research: Håvard Hamarsland"
+description: "One question and two levers: why people respond differently to the same training, and how both the training and the person's ability to respond can be improved."
+listing:
+  - id: papers-variation
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: variation
+      selected: "yes"
+    sort: "research"
+  - id: papers-training
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: training
+      selected: "yes"
+    sort: "research"
+  - id: papers-person
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: person
+      selected: "yes"
+    sort: "research"
+---
+
+::: {.hh-wrap}
+
+::: {.hh-page-head}
+[Research]{.hh-overline .red}
+
+```{=html}
+<h1>One question, two levers</h1>
+```
+
+::: {.hh-lead}
+Every training response comes from the training itself and the person's ability to respond to it, with measurement noise on top. I want to understand why the result varies, and how both levers can be improved.
+:::
+:::
+
+::: {#variation .hh-theme}
+[01 · The question: variation]{.hh-overline .red}
+
+## Why do people respond so differently to the same training?
+
+::: {.hh-theme-grid}
+::: {}
+### Why it matters
+Training studies usually report the average effect, but nobody is average. If we can't tell real individual differences from measurement noise, we can't know who needs a different programme.
+:::
+
+::: {}
+### What we've found
+When the same people repeat the same endurance programme, the improvement they make the first time barely predicts the second ([Odden et al., 2026](https://doi.org/10.1152/japplphysiol.00154.2026)). Responsiveness to training does not behave like a fixed trait. It depends on context and timing as much as on the person.
+:::
+:::
+
+::: {#papers-variation}
+:::
+
+[All papers on this question →](publications.qmd#variation){.hh-more}
+:::
+
+::: {#training .hh-theme}
+[02 · Lever one: the training]{.hh-overline .red}
+
+## How can we make the training stimulus more effective?
+
+::: {.hh-theme-grid}
+::: {}
+### Why it matters
+The same hours of training can produce very different results depending on how the training is put together. Getting the volume, frequency and timing right is the most direct way to get more out of it.
+:::
+
+::: {}
+### What we've found
+When weekly volume is held equal, how often you train matters little for muscle growth and strength in trained people ([Hamarsland et al., 2021](https://doi.org/10.3389/fphys.2021.789403)). In endurance training, how sessions are organised does matter. A concentrated block of moderate-intensity intervals improved threshold power more than regular training in well-trained cyclists ([Mølmen et al., 2025](https://doi.org/10.1249/MSS.0000000000003706)), and heat training raised haemoglobin mass in elite cyclists ([Rønnestad et al., 2022](https://doi.org/10.1249/MSS.0000000000002928)).
+:::
+:::
+
+::: {#papers-training}
+:::
+
+[All papers on this question →](publications.qmd#training){.hh-more}
+:::
+
+::: {#person .hh-theme}
+[03 · Lever two: the person]{.hh-overline .red}
+
+## How can we improve people's ability to respond?
+
+::: {.hh-theme-grid}
+::: {}
+### Why it matters
+Two people doing the same training bring different bodies to it, with different ages, health, nutrition and muscle biology. Understanding what sets a person's capacity to adapt points to ways of raising it.
+:::
+
+::: {}
+### What we've found
+Healthy ageing by itself does little to blunt the response to strength training. People over 70 gained as much strength and muscle fibre size as people under 40, though younger people added more thigh muscle thickness ([Hamarsland et al., 2026](https://doi.org/10.1093/gerona/glag271)). Supplements have mostly disappointed: leucine-rich native whey worked no better than milk protein ([Hamarsland et al., 2019](https://doi.org/10.3390/nu11092094)), and high doses of vitamins C and E blunted the muscle's signalling response to training ([Paulsen et al., 2014](https://doi.org/10.1113/jphysiol.2014.279950)).
+:::
+:::
+
+::: {#papers-person}
+:::
+
+[All papers on this question →](publications.qmd#person){.hh-more}
+:::
+
+:::

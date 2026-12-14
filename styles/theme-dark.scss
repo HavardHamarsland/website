@@ -1,0 +1,41 @@
+/*-- scss:defaults --*/
+// Dark tokens shared with the interactive explorers.
+$hh-paper: #121519;
+$hh-panel: #1a1e23;
+$hh-ink: #e5e8ea;
+$hh-muted: #9aa3ab;
+$hh-grid: #262c33;
+$hh-rule: #303841;
+$hh-red: #ee5a62;
+$hh-blue: #72a7dc;
+$hh-base: #6d767e;
+
+$body-bg: $hh-paper;
+$body-color: $hh-ink;
+$link-color: $hh-ink;
+$primary: $hh-red;
+$border-color: $hh-rule;
+$font-family-sans-serif: "Archivo", "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, monospace;
+$font-size-root: 18px;
+$headings-font-weight: 800;
+$navbar-bg: $hh-paper;
+$navbar-fg: $hh-ink;
+$navbar-hl: $hh-red;
+$footer-bg: $hh-paper;
+$footer-fg: $hh-muted;
+
+/*-- scss:rules --*/
+:root {
+  --hh-paper: #{$hh-paper};
+  --hh-panel: #{$hh-panel};
+  --hh-ink: #{$hh-ink};
+  --hh-muted: #{$hh-muted};
+  --hh-soft: #c3c9ce;
+  --hh-grid: #{$hh-grid};
+  --hh-rule: #{$hh-rule};
+  --hh-red: #{$hh-red};
+  --hh-blue: #{$hh-blue};
+  --hh-base: #{$hh-base};
+  --hh-on-ink: #121519;
+}

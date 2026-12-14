@@ -1,0 +1,240 @@
+/*-- scss:rules --*/
+// Layout and components. Colours come only from the --hh-* tokens,
+// so light and dark mode share every rule below.
+
+$mono: "IBM Plex Mono", ui-monospace, monospace;
+
+body { line-height: 1.5; }
+a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--hh-red); }
+:focus-visible { outline: 2px solid var(--hh-red); outline-offset: 2px; }
+
+// Page width: one centred 1200px column; we don't use Quarto's page grid.
+#quarto-content.page-columns { display: block !important; }
+#quarto-content main.content { margin: 0 !important; padding: 0 !important; }
+.hh-wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+@media (max-width: 640px) { .hh-wrap { padding: 0 20px; } }
+.hh-wrap h2, .hh-wrap h3 { border-bottom: 0; padding-bottom: 0; }
+
+// Header
+.navbar { border-bottom: 3px solid var(--hh-ink); box-shadow: none; padding-top: 14px; padding-bottom: 6px; }
+.navbar > .container-fluid { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+@media (max-width: 640px) { .navbar > .container-fluid { padding: 0 20px; } }
+.navbar-brand .navbar-title {
+  font-stretch: 66%; font-weight: 800; font-size: 1.55rem; line-height: 1;
+  text-transform: uppercase; letter-spacing: .01em; color: var(--hh-ink);
+}
+.navbar-brand .navbar-title::after { content: " Hamarsland"; color: var(--hh-red); }
+.navbar .nav-link { font-weight: 600; font-size: .85rem; padding: 10px 12px !important; }
+.navbar .nav-link.active { border-bottom: 2px solid var(--hh-red); font-weight: 700; }
+
+// Footer
+.nav-footer {
+  max-width: 1120px; margin: 64px auto 0; padding: 22px 0 44px;
+  border-top: 3px solid var(--hh-ink);
+  font-family: $mono; font-size: .7rem; color: var(--hh-muted);
+}
+.nav-footer a { color: var(--hh-muted); }
+.nav-footer > div { padding-left: 0 !important; padding-right: 0 !important; }
+@media (max-width: 1199px) { .nav-footer { margin-left: 40px; margin-right: 40px; } }
+@media (max-width: 640px) { .nav-footer { margin-left: 20px; margin-right: 20px; } }
+
+// Type helpers
+.hh-overline {
+  font-family: $mono; font-size: .72rem; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--hh-muted); margin: 0;
+}
+.hh-overline.red { color: var(--hh-red); }
+.hh-display, .hh-section-title {
+  font-stretch: 70%; font-weight: 800; text-transform: uppercase; line-height: 1;
+}
+.hh-section-title { font-size: 2.2rem; margin: 0; }
+.hh-section-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px 24px; margin: 0 0 18px;
+}
+.hh-section-head a, .hh-more { font-size: .85rem; font-weight: 700; }
+.hh-section { padding-bottom: 64px; }
+.hh-intro { font-size: .95rem; color: var(--hh-soft); max-width: 70ch; margin: -6px 0 18px; }
+.hh-note {
+  font-family: $mono; font-size: .68rem; color: var(--hh-muted); margin: 10px 0 0;
+}
+.hh-todo { font-family: $mono; font-size: .8em; color: var(--hh-red); }
+.hh-preview-banner {
+  font-family: $mono; font-size: .7rem; color: var(--hh-muted);
+  border: 1px dashed var(--hh-base); border-radius: 8px; padding: 8px 12px; margin: 24px 0 0;
+}
+
+// Panels and pills
+.hh-panel {
+  background: var(--hh-panel); border: 1px solid var(--hh-rule); border-radius: 10px; padding: 22px;
+}
+.hh-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.hh-pills p { display: contents; }
+.hh-pill {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--hh-rule); border-radius: 8px; background: var(--hh-panel);
+  font-family: $mono; font-size: .75rem; text-decoration: none; color: var(--hh-ink);
+}
+.hh-pill.primary { background: var(--hh-ink); border-color: var(--hh-ink); color: var(--hh-on-ink); }
+.hh-pill:hover { border-color: var(--hh-red); color: var(--hh-red); }
+.hh-pill.primary:hover { color: var(--hh-on-ink); background: var(--hh-red); border-color: var(--hh-red); }
+
+// Photo placeholders
+.hh-photo { margin: 0; }
+.hh-photo-box {
+  aspect-ratio: 4 / 5; background: var(--hh-grid); border: 1px dashed var(--hh-base);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: $mono; font-size: .72rem; color: var(--hh-muted);
+}
+.hh-photo figcaption, .hh-caption {
+  margin-top: 8px; font-family: $mono; font-size: .66rem; color: var(--hh-muted);
+}
+
+// Home hero
+.hh-hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; padding: 56px 0 48px;
+}
+.hh-hero-text { flex: 999 1 520px; min-width: 0; }
+.hh-hero .hh-photo { flex: 1 1 340px; max-width: 400px; }
+.hh-name {
+  font-stretch: 66%; font-weight: 800; font-size: clamp(56px, 9vw, 112px);
+  line-height: .88; text-transform: uppercase; letter-spacing: -.005em; margin: 18px 0 26px;
+}
+.hh-lead { font-size: clamp(1.15rem, 2.4vw, 1.45rem); line-height: 1.32; max-width: 30ch; margin: 0; }
+.hh-lead p { margin: 0; }
+
+// Question panel with the waterfall illustration
+.hh-question {
+  display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: center; padding: 28px 30px; border-radius: 12px;
+}
+.hh-question-text { flex: 1 1 300px; min-width: 0; }
+.hh-question-text h2 {
+  font-stretch: 70%; font-weight: 800; font-size: 2.2rem; line-height: .98;
+  text-transform: uppercase; margin: 10px 0 14px;
+}
+.hh-question-text p { font-size: .95rem; color: var(--hh-soft); }
+.hh-question figure { flex: 999 1 540px; min-width: 0; margin: 0; }
+.hh-question svg { width: 100%; height: auto; display: block; }
+.wf-band { fill: var(--hh-base); fill-opacity: .22; }
+.wf-grid { stroke: var(--hh-grid); stroke-width: 1; }
+.wf-zero { stroke: var(--hh-ink); stroke-width: 1.2; }
+.wf-bar { fill: var(--hh-blue); }
+.wf-mean { stroke: var(--hh-red); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.wf-axis { font-family: $mono; font-size: 10.5px; fill: var(--hh-muted); }
+.wf-label { font-family: "Archivo", sans-serif; font-size: 11.5px; fill: var(--hh-muted); }
+.wf-label.red { fill: var(--hh-red); font-weight: 600; }
+
+// Cards
+.hh-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.hh-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.hh-card { position: relative; }
+.hh-card h3 {
+  font-stretch: 78%; font-weight: 700; font-size: 1.45rem; line-height: 1.08; margin: 10px 0;
+}
+.hh-card h3 a { text-decoration: none; }
+.hh-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.hh-card:hover { border-color: var(--hh-red); }
+.hh-card p { font-size: .86rem; line-height: 1.45; color: var(--hh-soft); margin: 0 0 14px; }
+.hh-card .hh-more { margin: 0; }
+.hh-card-label { font-family: $mono; font-size: .72rem; color: var(--hh-red); }
+
+// Papers (listing template)
+.hh-papers { display: flex; flex-direction: column; gap: 12px; }
+.hh-paper { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 20px 22px; }
+.hh-paper-meta { flex: 0 0 170px; font-family: $mono; font-size: .72rem; line-height: 1.5; color: var(--hh-muted); }
+.hh-paper-theme { color: var(--hh-red); margin-top: 4px; }
+.hh-paper-body { flex: 999 1 420px; min-width: 0; }
+.hh-paper-title { font-size: 1.05rem; font-weight: 650; line-height: 1.3; margin: 0 0 4px; }
+.hh-paper-authors { font-size: .78rem; color: var(--hh-muted); margin: 0 0 10px; }
+.hh-paper-authors b { color: var(--hh-ink); }
+.hh-paper-takeaway { font-size: .92rem; line-height: 1.45; margin: 0 0 12px; }
+.hh-badges { display: flex; flex-wrap: wrap; gap: 6px; font-family: $mono; font-size: .66rem; }
+.hh-badges a { padding: 4px 9px; border: 1px solid var(--hh-rule); border-radius: 6px; text-decoration: none; }
+.hh-badges a:hover { border-color: var(--hh-red); }
+
+// Small panels
+.hh-panel h2.hh-display { font-size: 1.55rem; margin: 0 0 12px; }
+.hh-panel p { font-size: .92rem; }
+.hh-dated { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hh-dated li { display: flex; gap: 16px; align-items: baseline; font-size: .9rem; }
+.hh-dated .date { flex: 0 0 82px; font-family: $mono; font-size: .72rem; color: var(--hh-muted); }
+
+// Research page
+.hh-page-head { padding: 56px 0 40px; }
+.hh-page-head h1 {
+  font-stretch: 66%; font-weight: 800; font-size: clamp(48px, 7vw, 88px); line-height: .9;
+  text-transform: uppercase; margin: 14px 0 22px;
+}
+.hh-page-head .hh-lead { max-width: 52ch; }
+.hh-theme { padding: 28px 0 56px; border-top: 1px solid var(--hh-rule); }
+.hh-theme h2 {
+  font-stretch: 74%; font-weight: 800; font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.02; margin: 10px 0 18px; max-width: 26ch;
+}
+.hh-theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 32px; margin-bottom: 22px; }
+.hh-theme-grid h3 { font-family: $mono; font-weight: 500; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--hh-muted); margin: 0 0 6px; }
+.hh-theme-grid p { font-size: .95rem; margin: 0; }
+.hh-tags ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hh-tags li { font-family: $mono; font-size: .66rem; padding: 4px 9px; border: 1px solid var(--hh-rule); border-radius: 6px; background: var(--hh-panel); }
+
+// About page
+.hh-about-hero { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 36px 56px; padding: 56px 0; }
+.hh-about-text { flex: 999 1 560px; min-width: 0; }
+.hh-about-text h1 {
+  font-stretch: 66%; font-weight: 800; font-size: clamp(48px, 7vw, 88px); line-height: .9;
+  text-transform: uppercase; margin: 14px 0 28px;
+}
+.hh-about-body { max-width: 64ch; font-size: 1.05rem; line-height: 1.6; }
+.hh-about-hero .hh-photo { flex: 1 1 260px; max-width: 360px; margin-top: 8px; }
+.hh-langswitch { display: inline-flex; border: 1px solid var(--hh-ink); border-radius: 8px; overflow: hidden; }
+.hh-lang {
+  min-height: 44px; padding: 0 16px; border: 0; background: var(--hh-panel); color: var(--hh-ink);
+  font: 600 .78rem "Archivo", sans-serif; cursor: pointer;
+}
+.hh-lang[aria-pressed="true"] { background: var(--hh-ink); color: var(--hh-on-ink); }
+.hh-bio-set { display: flex; flex-direction: column; gap: 12px; }
+.hh-bio-set[hidden] { display: none; }
+.hh-bio { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 20px 22px; }
+.hh-bio-head { flex: 0 0 150px; }
+.hh-bio-head p { margin: 0; }
+.hh-bio-label { display: block; font-stretch: 78%; font-weight: 700; font-size: 1.25rem; line-height: 1.1; }
+.hh-bio-words { display: block; margin-top: 4px; font-family: $mono; font-size: .7rem; color: var(--hh-muted); }
+.hh-copy {
+  margin-top: 12px; min-height: 44px; padding: 0 16px; border: 1px solid var(--hh-ink); border-radius: 8px;
+  background: transparent; color: var(--hh-ink); font: 600 .78rem "Archivo", sans-serif; cursor: pointer;
+}
+.hh-copy:hover { border-color: var(--hh-red); color: var(--hh-red); }
+.hh-bio-text { flex: 999 1 480px; min-width: 0; max-width: 72ch; font-size: .92rem; line-height: 1.55; }
+.hh-bio-text p { margin: 0 0 10px; }
+.hh-media { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hh-rule); }
+.hh-media li { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--hh-rule); font-size: .9rem; }
+.hh-media .date { flex: 0 0 110px; font-family: $mono; font-size: .72rem; color: var(--hh-muted); }
+.hh-media .outlet { flex: 0 0 140px; font-weight: 700; }
+.hh-media .title { flex: 1 1 300px; }
+.hh-media .kind { font-family: $mono; font-size: .66rem; color: var(--hh-muted); }
+
+// Quarto listing chrome we don't use
+.quarto-listing-container-default .listing-actions-group, .quarto-listing .listing-no-matching { display: none; }
+
+// Phone adjustments
+.navbar-brand-container { max-width: none !important; overflow: visible !important; }
+.navbar-title { white-space: nowrap; }
+@media (max-width: 640px) {
+  .navbar-brand .navbar-title { font-size: 1.1rem; }
+  .hh-hero { padding-top: 32px; }
+  .hh-hero .hh-photo { max-width: 220px; }
+  .hh-about-hero .hh-photo { max-width: 220px; }
+  .hh-question { padding: 22px 20px; }
+  .wf-axis { display: none; }
+  .wf-label { font-size: 21px; }
+}
+
+// Paper titles link to the DOI
+.hh-paper-title a { text-decoration: none; }
+.hh-paper-title a:hover { text-decoration: underline; color: var(--hh-red); }
+.hh-panel ul { padding-left: 1.2em; margin: 0 0 12px; font-size: .92rem; }
+.hh-theme > .hh-more { display: inline-block; margin-top: 14px; }
+
+// Photos
+.hh-photo-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+.hh-photo figcaption { margin-top: 8px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .66rem; color: var(--hh-muted); }

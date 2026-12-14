@@ -1,0 +1,11 @@
+# Personal links used across the site.
+links:
+  email: "mailto:havard.hamarsland@inn.no"   # TODO confirm address
+  email_text: "havard.hamarsland@inn.no"
+  orcid: "https://orcid.org/0000-0002-7343-2774"
+  nva: "https://nva.sikt.no/research-profile/642312"
+  github: "https://github.com/HavardHamarsland"
+  inn: "https://www.inn.no/finn-en-ansatt/havard-hamarsland.html"
+  scholar: "https://scholar.google.com/citations?user=-Xn_WlgAAAAJ"
+  nva_list: "https://nva.sikt.no/research-profile/642312"
+  kronikk: "https://www.nrk.no/ytring/"     # TODO replace with the kronikk's own link once it's live

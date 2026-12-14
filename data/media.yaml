@@ -1,0 +1,16 @@
+# Writing and media, newest first. One entry per item.
+# kind: Op-ed | Interview | Podcast | Talk ; language: NO | EN
+
+- when: "2026-12-15"
+  outlet: "NRK Ytring"
+  title: "Kronikk om beredskapsøkta"   # TODO exact title and link once it's live
+  url: "https://www.nrk.no/ytring/"
+  kind: "Op-ed"
+  language: "NO"
+
+- when: "2021-05-29"
+  outlet: "Forskersonen"
+  title: "Regelmessig fysisk aktivitet gir deg bedre helse, selv om badevekta står stille"
+  url: "https://www.forskersonen.no/kronikk-meninger-slanking/regelmessig-fysisk-aktivitet-gir-deg-bedre-helse-selv-om-badevekta-star-stille/1865734"
+  kind: "Op-ed"
+  language: "NO"

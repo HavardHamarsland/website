@@ -1,0 +1,16 @@
+<div class="hh-papers">
+<% for (const item of items) { const authors = (item.authorlist || []).map(a => /Hamarsland/.test(a) ? `<b>${a}</b>` : a).join(', '); %>
+<article class="hh-paper hh-panel" <%= metadataAttrs(item) %>>
+<div class="hh-paper-meta">
+<div><%= item.year %> · <%= item.journal %></div>
+<div class="hh-paper-theme"><%= item.themelabel %></div>
+</div>
+<div class="hh-paper-body">
+<h3 class="hh-paper-title"><a href="<%= item.doi %>"><%= item.title %></a></h3>
+<p class="hh-paper-authors"><%= authors %></p>
+<p class="hh-paper-takeaway"><%= item.takeaway %></p>
+<div class="hh-badges"><a href="<%= item.doi %>">DOI</a><% if (item.oa) { %><a href="<%= item.oa %>">Free full text</a><% } %><a href="<%= item.pubmed %>">PubMed</a></div>
+</div>
+</article>
+<% } %>
+</div>

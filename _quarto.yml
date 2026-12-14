@@ -1,0 +1,44 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - assets/fonts/
+
+website:
+  title: "Håvard Hamarsland"
+  description: "Håvard Hamarsland studies why people respond so differently to the same training, and how to improve both the training and people's ability to respond to it."
+  site-url: https://havardhamarsland.no
+  favicon: assets/favicon.svg
+  image: assets/img/og.jpg
+  open-graph: true
+  twitter-card: true
+  navbar:
+    title: "Håvard"
+    collapse-below: md
+    right:
+      - text: Home
+        href: index.qmd
+      - text: Research
+        href: research.qmd
+      - text: Publications
+        href: publications.qmd
+      - text: About
+        href: about.qmd
+  page-footer:
+    left: "© 2026 Håvard Hamarsland · Text CC BY 4.0 · Photos © University of Inland Norway"
+    right: "[ORCID](https://orcid.org/0000-0002-7343-2774) · [Source on GitHub](https://github.com/HavardHamarsland/website) · Last updated 14 Dec 2026"
+
+format:
+  html:
+    theme:
+      light: [default, styles/theme-light.scss, styles/rules.scss]
+      dark: [default, styles/theme-dark.scss, styles/rules.scss]
+    respect-user-color-scheme: true
+    css: assets/fonts/fonts.css
+    include-after-body: _includes/site-js.html
+    toc: false
+    anchor-sections: false
+    smooth-scroll: true
+    page-layout: full
+    lang: en-GB
+    html-math-method: plain

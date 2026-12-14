@@ -1,0 +1,459 @@
+# All peer-reviewed papers indexed in PubMed (searched 10 Dec 2026), newest first within each theme.
+# theme: variation | training | person | other
+# research: rank on the Research page (blank = not shown there)
+# home: rank in Selected work on Home (blank = not shown there)
+# Takeaways are one plain sentence each, checked against the abstract.
+
+- title: "Limited reproducibility of individual physiological adaptations to repeated endurance exercise training"
+  journal: "J Appl Physiol"
+  year: 2026
+  authorlist: ["Odden IU", "Hamarsland H", "…", "Mølmen KS"]
+  takeaway: "When 42 people repeated the same eight-week endurance programme after a detraining break, how much they improved the first time barely predicted how much they improved the second time."
+  theme: variation
+  themelabel: "Variation"
+  selected: "yes"
+  research: 1
+  featured: "yes"
+  home: 1
+  doi: "https://doi.org/10.1152/japplphysiol.00154.2026"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/42241643/"
+
+- title: "Heat training augments hemoglobin mass during a moderate-altitude training camp in well-trained endurance athletes"
+  journal: "J Appl Physiol"
+  year: 2026
+  authorlist: ["Rønnestad BR", "…", "Hamarsland H", "…", "Mølmen KS"]
+  takeaway: "Adding three weekly heat sessions to a moderate-altitude training camp raised haemoglobin mass more than altitude or sea-level training alone, without clear differences in performance."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1152/japplphysiol.00777.2025"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/41934470/"
+
+- title: "A Moderate-Intensity Interval Training Block Improves Endurance Performance in Well-Trained Cyclists"
+  journal: "Med Sci Sports Exerc"
+  year: 2025
+  authorlist: ["Mølmen KS", "…", "Hamarsland H", "Rønnestad BR"]
+  takeaway: "One concentrated week of moderate-intensity intervals, followed by recovery, raised power at 4 mmol/L lactate by 4.0%, against −1.3% after a time-matched period of regular training."
+  theme: training
+  themelabel: "The training"
+  selected: "yes"
+  research: 2
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1249/MSS.0000000000003706"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/40101160/"
+
+- title: "Block Training With Moderate- or High-Intensity Intervals Both Improve Endurance Performance in Well-Trained Cyclists"
+  journal: "Eur J Sport Sci"
+  year: 2025
+  authorlist: ["Rønnestad BR", "…", "Hamarsland H", "…", "Mølmen KS"]
+  takeaway: "Blocks of moderate-intensity and of high-intensity intervals both improved endurance performance in well-trained cyclists, with some intensity-specific differences."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1002/ejsc.70067"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12575440/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/41169000/"
+
+- title: "The higher oxygen consumption during multiple short intervals is sex-independent and not influenced by skeletal muscle characteristics in well-trained cyclists"
+  journal: "Eur J Sport Sci"
+  year: 2024
+  authorlist: ["Urianstad T", "Hamarsland H", "…", "Rønnestad BR"]
+  takeaway: "Short 30/15-second intervals kept cyclists at a higher share of their VO2max than constant or 60/60-second work, in women and men alike."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1002/ejsc.12214"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11534666/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/39435498/"
+
+- title: "Hematological, skeletal muscle fiber, and exercise performance adaptations to heat training in elite female and male cyclists"
+  journal: "J Appl Physiol"
+  year: 2023
+  authorlist: ["Lundby C", "Hamarsland H", "…", "Rønnestad BR"]
+  takeaway: "Five weeks of heat training raised haemoglobin mass and improved performance in elite female and male cyclists, while muscle fibre properties stayed unchanged."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1152/japplphysiol.00115.2023"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/37262101/"
+
+- title: "No Differences Between 12 Weeks of Block- vs. Traditional-Periodized Training in Performance Adaptations in Trained Cyclists"
+  journal: "Front Physiol"
+  year: 2022
+  authorlist: ["Almquist NW", "…", "Hamarsland H", "…", "Skovereng K"]
+  takeaway: "Twelve weeks of block and of traditional periodisation, matched for training load, improved trained cyclists' performance equally."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.3389/fphys.2022.837634"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8921659/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/35299664/"
+
+- title: "Heat Training Efficiently Increases and Maintains Hemoglobin Mass and Temperate Endurance Performance in Elite Cyclists"
+  journal: "Med Sci Sports Exerc"
+  year: 2022
+  authorlist: ["Rønnestad BR", "…", "Hamarsland H", "…", "Lundby C"]
+  takeaway: "Five weeks of heat training raised haemoglobin mass by about 2.5% in elite cyclists, and three heat-suit sessions a week kept it up."
+  theme: training
+  themelabel: "The training"
+  selected: "yes"
+  research: 3
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1249/MSS.0000000000002928"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/35394464/"
+
+- title: "Heat suit training increases hemoglobin mass in elite cross-country skiers"
+  journal: "Scand J Med Sci Sports"
+  year: 2022
+  authorlist: ["Rønnestad BR", "…", "Hamarsland H", "…", "Lundby C"]
+  takeaway: "Five weeks of heat-suit training raised haemoglobin mass in elite cross-country skiers, but did not improve performance more than regular training."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1111/sms.14156"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9544462/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/35305278/"
+
+- title: "Equal-Volume Strength Training With Different Training Frequencies Induces Similar Muscle Hypertrophy and Strength Improvement in Trained Participants"
+  journal: "Front Physiol"
+  year: 2021
+  authorlist: ["Hamarsland H", "…", "Rønnestad BR"]
+  takeaway: "With weekly volume held equal, training two or four times a week gave the same gains in muscle and strength in trained people."
+  theme: training
+  themelabel: "The training"
+  selected: "yes"
+  research: 1
+  featured: "yes"
+  home: 2
+  doi: "https://doi.org/10.3389/fphys.2021.789403"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8766679/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/35069251/"
+
+- title: "Five weeks of heat training increases haemoglobin mass in elite cyclists"
+  journal: "Exp Physiol"
+  year: 2021
+  authorlist: ["Rønnestad BR", "Hamarsland H", "…", "Lundby C"]
+  takeaway: "Five weeks of heat training increased haemoglobin mass in elite cyclists, with small to moderate benefits for performance."
+  theme: training
+  themelabel: "The training"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1113/EP088544"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/32436633/"
+
+- title: "Healthy aging preserves muscle adaptability"
+  journal: "J Gerontol A Biol Sci Med Sci"
+  year: 2026
+  authorlist: ["Hamarsland H", "Børsheim E", "Raastad T"]
+  takeaway: "Healthy people over 70 gained as much strength, total lean mass and muscle fibre size from strength training with protein as people under 40."
+  theme: person
+  themelabel: "The person"
+  selected: "yes"
+  research: 1
+  featured: "yes"
+  home: 3
+  doi: "https://doi.org/10.1093/gerona/glag271"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/43137463/"
+
+- title: "Resistance training partially restores age-related differences in skeletal muscle amino acid transporters - secondary analysis from two randomized controlled trials"
+  journal: "J Nutr Health Aging"
+  year: 2026
+  authorlist: ["Lander E", "Hamarsland H", "…", "Raastad T"]
+  takeaway: "Older and younger adults differ in their muscle amino acid transporters, and strength training narrows part of the gap."
+  theme: person
+  themelabel: "The person"
+  selected: "yes"
+  research: 4
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1016/j.jnha.2026.100808"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12945623/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/41723912/"
+
+- title: "The use of three-dimensional primary human myospheres to explore skeletal muscle effects of in vivo krill oil supplementation"
+  journal: "In Vitro Model"
+  year: 2025
+  authorlist: ["Dalmao-Fernandez A", "…", "Hamarsland H", "…", "Thoresen GH"]
+  takeaway: "Muscle cells grown in 3D reflected the effects of krill oil supplementation on muscle better than standard 2D cultures."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1007/s44164-025-00087-6"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283505/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/40708816/"
+
+- title: "Krill oil supplementation in vivo promotes increased fuel metabolism and protein synthesis in cultured human skeletal muscle cells"
+  journal: "Front Nutr"
+  year: 2024
+  authorlist: ["Katare PB", "…", "Hamarsland H", "…", "Thoresen GH"]
+  takeaway: "Muscle cells taken from people after krill oil supplementation burned more fuel and made more protein than cells taken before."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.3389/fnut.2024.1452768"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11565515/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/39555189/"
+
+- title: "Glucose ingestion before and after resistance training sessions does not augment ribosome biogenesis in healthy moderately trained young adults"
+  journal: "Eur J Appl Physiol"
+  year: 2024
+  authorlist: ["Lian K", "…", "Hamarsland H", "…", "Ellefsen S"]
+  takeaway: "Glucose taken around strength training sessions did not increase muscle ribosome content more than placebo."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1007/s00421-024-05446-x"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11322406/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/38459192/"
+
+- title: "Energy metabolism in skeletal muscle cells from donors with different body mass index"
+  journal: "Front Physiol"
+  year: 2022
+  authorlist: ["Katare PB", "…", "Hamarsland H", "…", "Rustan AC"]
+  takeaway: "Muscle cells from donors with obesity took up more nutrients but burned less fat than cells from lean donors."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.3389/fphys.2022.982842"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9714574/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/36467688/"
+
+- title: "Vitamin D3 supplementation does not enhance the effects of resistance training in older adults"
+  journal: "J Cachexia Sarcopenia Muscle"
+  year: 2021
+  authorlist: ["Mølmen KS", "…", "Hamarsland H", "…", "Ellefsen S"]
+  takeaway: "Vitamin D3 supplements did not improve older adults' gains from strength training, whether they were healthy or had COPD."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1002/jcsm.12688"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8200443/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/33788419/"
+
+- title: "The impact of age and frailty on skeletal muscle autophagy markers and specific strength: A cross-sectional comparison"
+  journal: "Exp Gerontol"
+  year: 2019
+  authorlist: ["Aas SN", "Hamarsland H", "…", "Raastad T"]
+  takeaway: "Frail older adults showed signs of impaired protein quality control in muscle, which may help explain their lower strength per unit of muscle."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1016/j.exger.2019.110687"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/31404624/"
+
+- title: "Native Whey Induces Similar Adaptation to Strength Training as Milk, despite Higher Levels of Leucine, in Elderly Individuals"
+  journal: "Nutrients"
+  year: 2019
+  authorlist: ["Hamarsland H", "…", "Raastad T"]
+  takeaway: "Extra leucine from native whey gave older adults no more muscle or strength from strength training than milk protein."
+  theme: person
+  themelabel: "The person"
+  selected: "yes"
+  research: 2
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.3390/nu11092094"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6770720/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/31487819/"
+
+- title: "Native Whey Induces Similar Post Exercise Muscle Anabolic Responses as Regular Whey, Despite Greater Leucinemia, in Elderly Individuals"
+  journal: "J Nutr Health Aging"
+  year: 2019
+  authorlist: ["Hamarsland H", "…", "Raastad T"]
+  takeaway: "In older adults, native whey raised blood leucine more than regular whey but did not raise muscle protein synthesis more; it outperformed only milk."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1007/s12603-018-1105-6"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6332708/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/30569067/"
+
+- title: "No Difference between Spray Dried Milk and Native Whey Supplementation with Strength Training"
+  journal: "Med Sci Sports Exerc"
+  year: 2019
+  authorlist: ["Hamarsland H", "…", "Raastad T"]
+  takeaway: "Milk and native whey gave young untrained people the same gains in muscle and strength over 12 weeks of strength training."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1249/MSS.0000000000001758"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6303128/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/30157103/"
+
+- title: "Gene expression is differentially regulated in skeletal muscle and circulating immune cells in response to an acute bout of high-load strength exercise"
+  journal: "Genes Nutr"
+  year: 2017
+  authorlist: ["Gjevestad GO", "Hamarsland H", "…", "Holven KB"]
+  takeaway: "A heavy strength session changed gene expression in both muscle and blood immune cells, partly in different ways."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1186/s12263-017-0556-4"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5335818/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/28270867/"
+
+- title: "Native whey protein with high levels of leucine results in similar post-exercise muscular anabolic responses as regular whey protein: a randomized controlled trial"
+  journal: "J Int Soc Sports Nutr"
+  year: 2017
+  authorlist: ["Hamarsland H", "…", "Raastad T"]
+  takeaway: "In young adults, native whey raised blood leucine more than regular whey but did not raise muscle protein synthesis more after exercise."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1186/s12970-017-0202-y"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5697397/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/29200982/"
+
+- title: "Intake of a Protein-Enriched Milk and Effects on Muscle Mass and Strength. A 12-Week Randomized Placebo Controlled Trial among Community-Dwelling Older Adults"
+  journal: "J Nutr Health Aging"
+  year: 2017
+  authorlist: ["Ottestad I", "…", "Hamarsland H", "…", "Holven KB"]
+  takeaway: "Two extra servings of 20 g protein a day did not improve muscle mass or strength in healthy older adults."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1007/s12603-016-0856-1"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12879784/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/29188875/"
+
+- title: "Vitamin C and E supplementation alters protein signalling after a strength training session, but not muscle growth during 10 weeks of training"
+  journal: "J Physiol"
+  year: 2014
+  authorlist: ["Paulsen G", "Hamarsland H", "…", "Raastad T"]
+  takeaway: "High-dose vitamins C and E blunted the muscle's signalling response to training and some strength gains, without changing muscle growth."
+  theme: person
+  themelabel: "The person"
+  selected: "yes"
+  research: 3
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1113/jphysiol.2014.279950"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4270502/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/25384788/"
+
+- title: "Can supplementation with vitamin C and E alter physiological adaptations to strength training?"
+  journal: "BMC Sports Sci Med Rehabil"
+  year: 2014
+  authorlist: ["Paulsen G", "…", "Hamarsland H", "…", "Raastad T"]
+  takeaway: "Study protocol for a trial testing whether vitamin C and E supplements change older adults' adaptations to strength training."
+  theme: person
+  themelabel: "The person"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1186/2052-1847-6-28"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4114441/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/25075311/"
+
+- title: "Determinants and reference values for blood volume and total hemoglobin mass in women and men"
+  journal: "Am J Hematol"
+  year: 2024
+  authorlist: ["Oberholzer L", "…", "Hamarsland H", "…", "Lundby C"]
+  takeaway: "Reference values for blood volume and haemoglobin mass in women and men; lean body mass was the strongest predictor of both."
+  theme: other
+  themelabel: "Other work"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1002/ajh.27162"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/38032792/"
+
+- title: "The Kynurenine Pathway in Healthy Subjects and Subjects with Obesity, Depression and Chronic Obstructive Pulmonary Disease"
+  journal: "Pharmaceuticals"
+  year: 2023
+  authorlist: ["Farup PG", "Hamarsland H", "…", "Hestad K"]
+  takeaway: "The kynurenine pathway was upregulated in people with obesity, depression and COPD compared with healthy people."
+  theme: other
+  themelabel: "Other work"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.3390/ph16030351"
+  oa: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10053928/"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/36986451/"
+
+- title: "Depressed Physical Performance Outlasts Hormonal Disturbances after Military Training"
+  journal: "Med Sci Sports Exerc"
+  year: 2018
+  authorlist: ["Hamarsland H", "…", "Raastad T"]
+  takeaway: "After a gruelling week of Special Forces selection, strength and jump performance were still depressed one to two weeks later, after most hormones had recovered."
+  theme: other
+  themelabel: "Other work"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1249/MSS.0000000000001681"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/29927875/"
+
+- title: "Ethanol does not delay muscle recovery but decreases testosterone/cortisol ratio"
+  journal: "Med Sci Sports Exerc"
+  year: 2014
+  authorlist: ["Haugvad A", "Haugvad L", "Hamarsland H", "Paulsen G"]
+  takeaway: "Drinking alcohol after strength training did not delay muscle recovery, but a high dose lowered the testosterone/cortisol ratio."
+  theme: other
+  themelabel: "Other work"
+  selected: "no"
+  research: 99
+  featured: "no"
+  home: 99
+  doi: "https://doi.org/10.1249/MSS.0000000000000339"
+  pubmed: "https://pubmed.ncbi.nlm.nih.gov/24658221/"

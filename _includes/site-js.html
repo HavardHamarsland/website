@@ -1,0 +1,48 @@
+<script>
+(function () {
+  // Bio language switch on About
+  document.querySelectorAll('.hh-langswitch').forEach(function (sw) {
+    sw.addEventListener('click', function (e) {
+      var btn = e.target.closest('.hh-lang');
+      if (!btn) return;
+      var lang = btn.getAttribute('data-lang');
+      sw.querySelectorAll('.hh-lang').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      document.querySelectorAll('.hh-bio-set').forEach(function (set) {
+        set.hidden = set.getAttribute('data-lang') !== lang;
+      });
+    });
+  });
+
+  // Copy buttons on the bios
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(); } catch (err) { reject(err); }
+      document.body.removeChild(ta);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.hh-copy');
+    if (!btn) return;
+    var bio = btn.closest('.hh-bio');
+    var text = bio.querySelector('.hh-bio-text').innerText.trim();
+    var no = btn.closest('.hh-bio-set').getAttribute('data-lang') === 'no';
+    var idle = no ? 'Kopier' : 'Copy';
+    copyText(text)
+      .then(function () { btn.textContent = no ? 'Kopiert' : 'Copied'; },
+            function () { btn.textContent = no ? 'Marker og kopier' : 'Select and copy'; })
+      .then(function () { setTimeout(function () { btn.textContent = idle; }, 2000); });
+  });
+})();
+</script>

@@ -1,0 +1,126 @@
+---
+image: assets/img/og.jpg
+pagetitle: "Håvard Hamarsland: exercise physiology"
+description: "Håvard Hamarsland studies why people respond so differently to the same training, and how to improve both the training and people's ability to respond to it."
+include-in-header: _includes/jsonld.html
+listing:
+  - id: selected-work
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      featured: "yes"
+    sort: "home"
+---
+
+::: {.hh-wrap}
+
+::: {.hh-hero}
+::: {.hh-hero-text}
+[Associate Professor of Exercise Physiology · University of Inland Norway (INN) · Lillehammer]{.hh-overline}
+
+```{=html}
+<h1 class="hh-name">Håvard<br>Hamarsland</h1>
+```
+
+::: {.hh-lead}
+I study why people respond so differently to the same training, and how to improve both the training and people's ability to respond to it.
+:::
+
+::: {.hh-pills}
+[Email]({{< var links.email >}}){.hh-pill .primary}
+[ORCID]({{< var links.orcid >}}){.hh-pill}
+[NVA]({{< var links.nva >}}){.hh-pill}
+[Google Scholar]({{< var links.scholar >}}){.hh-pill}
+[INN profile]({{< var links.inn >}}){.hh-pill}
+[GitHub]({{< var links.github >}}){.hh-pill}
+:::
+:::
+
+```{=html}
+<figure class="hh-photo">
+  <img class="hh-photo-img" src="assets/img/hamarsland-portrait.webp" width="1200" height="1500" alt="Portrait of Håvard Hamarsland, smiling, in a dark hoodie">
+  <figcaption>Photo: University of Inland Norway</figcaption>
+</figure>
+```
+:::
+
+::: {.hh-section}
+::: {.hh-panel .hh-question}
+::: {.hh-question-text}
+[The question I am working on]{.hh-overline .red}
+
+## Same programme. Very different results.
+
+When people follow the same strength training programme, their results spread widely. Part of that spread is real, and part is measurement noise. My work is about telling the two apart, and finding out what drives the real differences.
+
+[See my research →](research.qmd){.hh-more}
+:::
+
+{{< include _includes/waterfall.md >}}
+:::
+:::
+
+::: {.hh-section}
+::: {.hh-section-head}
+[Research questions]{.hh-section-title}
+
+[All research →](research.qmd)
+:::
+
+::: {.hh-intro}
+Every training response comes from two things: the training itself and the person's ability to respond to it. I try to understand why the result varies, and how both can be improved.
+:::
+
+::: {.hh-grid-3}
+::: {.hh-panel .hh-card}
+[01 · The question: variation]{.hh-card-label}
+
+### [Why do people respond so differently to the same training?](research.qmd#variation)
+
+Separating true individual responses from measurement error and day-to-day variation, and finding what explains the real differences.
+
+[Read more →]{.hh-more}
+:::
+
+::: {.hh-panel .hh-card}
+[02 · Lever one: the training]{.hh-card-label}
+
+### [How can we make the training stimulus more effective?](research.qmd#training)
+
+Volume, frequency, timing and how training is delivered, in strength and endurance training.
+
+[Read more →]{.hh-more}
+:::
+
+::: {.hh-panel .hh-card}
+[03 · Lever two: the person]{.hh-card-label}
+
+### [How can we improve people's ability to respond?](research.qmd#person)
+
+Nutrition, age, metabolic health and the muscle biology that sets the capacity to adapt.
+
+[Read more →]{.hh-more}
+:::
+:::
+:::
+
+::: {.hh-section}
+::: {.hh-section-head}
+[Selected work]{.hh-section-title}
+
+[All publications →](publications.qmd)
+:::
+
+::: {#selected-work}
+:::
+:::
+
+::: {.hh-panel}
+```{=html}
+<h2 class="hh-display">Research group</h2>
+```
+
+I'm part of the leadership team of Trainome, a research group at INN that studies how muscle adapts to training and why responses differ between people.
+:::
+
+:::

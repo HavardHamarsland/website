@@ -1,0 +1,92 @@
+---
+image: assets/img/og.jpg
+pagetitle: "Publications: Håvard Hamarsland"
+description: "All peer-reviewed papers by Håvard Hamarsland, grouped by research question, each with a one-line takeaway."
+listing:
+  - id: pubs-variation
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: variation
+    sort: false
+  - id: pubs-training
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: training
+    sort: false
+  - id: pubs-person
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: person
+    sort: false
+  - id: pubs-other
+    contents: data/publications.yaml
+    template: _templates/papers.ejs
+    include:
+      theme: other
+    sort: false
+---
+
+::: {.hh-wrap}
+
+::: {.hh-page-head}
+[Publications]{.hh-overline .red}
+
+```{=html}
+<h1>Publications</h1>
+```
+
+::: {.hh-lead}
+All my peer-reviewed papers, grouped by the question they address and newest first, each with a one-line takeaway. The complete record, including other outputs, is on [NVA]({{< var links.nva_list >}}).
+:::
+:::
+
+::: {#variation .hh-section}
+::: {.hh-section-head}
+[Variation]{.hh-section-title}
+
+[About this question →](research.qmd#variation)
+:::
+
+::: {#pubs-variation}
+:::
+:::
+
+::: {#training .hh-section}
+::: {.hh-section-head}
+[The training]{.hh-section-title}
+
+[About this question →](research.qmd#training)
+:::
+
+::: {#pubs-training}
+:::
+:::
+
+::: {#person .hh-section}
+::: {.hh-section-head}
+[The person]{.hh-section-title}
+
+[About this question →](research.qmd#person)
+:::
+
+::: {#pubs-person}
+:::
+:::
+
+::: {#other .hh-section}
+::: {.hh-section-head}
+[Other work]{.hh-section-title}
+:::
+
+::: {.hh-intro}
+Papers from collaborations outside the three questions.
+:::
+
+::: {#pubs-other}
+:::
+:::
+
+:::

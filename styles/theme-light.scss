@@ -1,0 +1,41 @@
+/*-- scss:defaults --*/
+// Tokens shared with the interactive explorers (tools/*/index.html :root).
+$hh-paper: #eef0ec;
+$hh-panel: #fbfbf9;
+$hh-ink: #1a2028;
+$hh-muted: #5b646d;
+$hh-grid: #e1e5e0;
+$hh-rule: #cdd3cd;
+$hh-red: #b1232c;
+$hh-blue: #2a5e8c;
+$hh-base: #9aa2a8;
+
+$body-bg: $hh-paper;
+$body-color: $hh-ink;
+$link-color: $hh-ink;
+$primary: $hh-red;
+$border-color: $hh-rule;
+$font-family-sans-serif: "Archivo", "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, monospace;
+$font-size-root: 18px;
+$headings-font-weight: 800;
+$navbar-bg: $hh-paper;
+$navbar-fg: $hh-ink;
+$navbar-hl: $hh-red;
+$footer-bg: $hh-paper;
+$footer-fg: $hh-muted;
+
+/*-- scss:rules --*/
+:root {
+  --hh-paper: #{$hh-paper};
+  --hh-panel: #{$hh-panel};
+  --hh-ink: #{$hh-ink};
+  --hh-muted: #{$hh-muted};
+  --hh-soft: #3b444d;
+  --hh-grid: #{$hh-grid};
+  --hh-rule: #{$hh-rule};
+  --hh-red: #{$hh-red};
+  --hh-blue: #{$hh-blue};
+  --hh-base: #{$hh-base};
+  --hh-on-ink: #fbfbf9;
+}
