@@ -1,6 +1,10 @@
 ---
 image: assets/img/og.jpg
-pagetitle: "Publications: Håvard Hamarsland"
+pagetitle: "Publications"
+open-graph:
+  title: "Publications: Håvard Hamarsland"
+twitter-card:
+  title: "Publications: Håvard Hamarsland"
 description: "All peer-reviewed papers by Håvard Hamarsland, grouped by research question, each with a one-line takeaway."
 listing:
   - id: pubs-recent

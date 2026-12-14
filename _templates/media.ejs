@@ -1,5 +1,5 @@
 <ul class="hh-media">
 <% for (const item of items) { %>
-<li <%= metadataAttrs(item) %>><span class="date"><%= item.when %></span><span class="outlet"><%= item.outlet %></span><a class="title" href="<%= item.url %>"><%= item.title %></a><span class="kind"><%= item.kind %> · <%= item.language %></span></li>
+<li <%= metadataAttrs(item) %>><span class="date"><%= item.when %></span><span class="outlet"><%= item.outlet %></span><a class="title" href="<%= item.url %>"><%= item.title %></a><span class="kind"><%= item.kind %><% if (item.language) { %> · <%= item.language %><% } %></span></li>
 <% } %>
 </ul>

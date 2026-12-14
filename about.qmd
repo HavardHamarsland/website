@@ -1,6 +1,10 @@
 ---
 image: assets/img/og.jpg
-pagetitle: "About: Håvard Hamarsland"
+pagetitle: "About"
+open-graph:
+  title: "About: Håvard Hamarsland"
+twitter-card:
+  title: "About: Håvard Hamarsland"
 description: "About Håvard Hamarsland, with bios in English and Norwegian for organisers and journalists to copy."
 listing:
   - id: media-list

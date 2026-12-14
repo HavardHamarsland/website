@@ -1,6 +1,10 @@
 ---
 image: assets/img/og.jpg
-pagetitle: "Research: Håvard Hamarsland"
+pagetitle: "Research"
+open-graph:
+  title: "Research: Håvard Hamarsland"
+twitter-card:
+  title: "Research: Håvard Hamarsland"
 description: "One question and two levers: why people respond differently to the same training, and how both the training and the person's ability to respond can be improved."
 listing:
   - id: papers-variation
