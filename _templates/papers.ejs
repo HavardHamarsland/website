@@ -8,8 +8,8 @@
 <div class="hh-paper-body">
 <h3 class="hh-paper-title"><a href="<%= item.doi %>"><%= item.title %></a></h3>
 <p class="hh-paper-authors"><%= authors %></p>
-<p class="hh-paper-takeaway"><%= item.takeaway %></p>
-<div class="hh-badges"><a href="<%= item.doi %>">DOI</a><% if (item.oa) { %><a href="<%= item.oa %>">Free full text</a><% } %><a href="<%= item.pubmed %>">PubMed</a></div>
+<% if (item.takeaway) { %><p class="hh-paper-takeaway"><%= item.takeaway %></p><% } %>
+<div class="hh-badges"><a href="<%= item.doi %>">DOI</a><% if (item.oa) { %><a href="<%= item.oa %>">Free full text</a><% } %><% if (item.pubmed) { %><a href="<%= item.pubmed %>">PubMed</a><% } %></div>
 </div>
 </article>
 <% } %>

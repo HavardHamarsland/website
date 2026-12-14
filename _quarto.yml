@@ -26,7 +26,7 @@ website:
         href: about.qmd
   page-footer:
     left: "© 2026 Håvard Hamarsland · Text CC BY 4.0 · Photos © University of Inland Norway"
-    right: "[ORCID](https://orcid.org/0000-0002-7343-2774) · [Source on GitHub](https://github.com/HavardHamarsland/website) · Last updated 14 Dec 2026"
+    right: "[ORCID](https://orcid.org/0000-0002-7343-2774) · [Source on GitHub](https://github.com/HavardHamarsland/website) · Last updated {{< var updated >}}"
 
 format:
   html:

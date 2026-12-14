@@ -3,6 +3,10 @@ image: assets/img/og.jpg
 pagetitle: "Publications: Håvard Hamarsland"
 description: "All peer-reviewed papers by Håvard Hamarsland, grouped by research question, each with a one-line takeaway."
 listing:
+  - id: pubs-recent
+    contents: data/nva-new.yaml
+    template: _templates/papers-recent.ejs
+    sort: false
   - id: pubs-variation
     contents: data/publications.yaml
     template: _templates/papers.ejs
@@ -41,6 +45,9 @@ listing:
 ::: {.hh-lead}
 All my peer-reviewed papers, grouped by the question they address and newest first, each with a one-line takeaway. The complete record, including other outputs, is on [NVA]({{< var links.nva_list >}}).
 :::
+:::
+
+::: {#pubs-recent}
 :::
 
 ::: {#variation .hh-section}

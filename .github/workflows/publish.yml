@@ -1,30 +1,57 @@
 name: Publish site
 
+# Builds and publishes havardhamarsland.no.
+# Runs on every change to main, every night (03:34 UTC = 04:34 in Oslo in winter),
+# and on demand from the Actions tab ("Run workflow").
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "34 3 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write      # to save updated NVA data back to the repository
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - name: Update podcasts, media and new papers from NVA
+        run: python3 scripts/nva_sync.py
+
+      - name: Save updated NVA data
+        run: |
+          if [ -n "$(git status --porcelain -- data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/nva-media.yaml data/nva-new.yaml
+            git commit -m "Update from NVA"
+            git pull --rebase --quiet && git push --quiet || echo "::warning::Could not save NVA data; the site is still built with it."
+          fi
+
+      - name: Set the "Last updated" date
+        run: |
+          updated=$(TZ=Europe/Oslo git log -1 --date=format-local:'%-d %b %Y' --format=%cd)
+          sed -i "s/^updated: .*/updated: \"$updated\"/" _variables.yml
+          echo "Last updated: $updated"
+
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.8.25
+
       - name: Render site
         run: quarto render
-      - uses: actions/upload-pages-artifact@v3
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -36,4 +63,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -4,9 +4,17 @@ pagetitle: "About: Håvard Hamarsland"
 description: "About Håvard Hamarsland, with bios in English and Norwegian for organisers and journalists to copy."
 listing:
   - id: media-list
-    contents: data/media.yaml
+    contents: [data/media.yaml, data/nva-media.yaml]
     template: _templates/media.ejs
-    sort: false
+    exclude:
+      kind: Podcast
+    sort: "when desc"
+  - id: podcast-list
+    contents: [data/media.yaml, data/nva-media.yaml]
+    template: _templates/media.ejs
+    include:
+      kind: Podcast
+    sort: "when desc"
 ---
 
 ::: {.hh-wrap}
@@ -143,6 +151,19 @@ Han underviser i idrettsfysiologi på bachelor- og masternivå.
 :::
 
 ::: {#media-list}
+:::
+:::
+
+::: {#podcasts .hh-section}
+::: {.hh-section-head}
+[Podcasts]{.hh-section-title}
+:::
+
+::: {.hh-intro}
+Episodes I have taken part in, mostly on *Trening*, the podcast from INN's section for health and exercise physiology. All are in Norwegian. The one closest to my research is [Hvorfor responderer vi så ulikt på styrketrening?](https://www.spreaker.com/episode/52043024)
+:::
+
+::: {#podcast-list}
 :::
 :::
 

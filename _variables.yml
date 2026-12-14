@@ -9,3 +9,6 @@ links:
   scholar: "https://scholar.google.com/citations?user=-Xn_WlgAAAAJ"
   nva_list: "https://nva.sikt.no/research-profile/642312"
   kronikk: "https://www.nrk.no/ytring/"     # TODO replace with the kronikk's own link once it's live
+
+# Set automatically by the publishing workflow (date of the latest change).
+updated: "14 Dec 2026"
