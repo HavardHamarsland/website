@@ -1,6 +1,14 @@
 # Generated from NVA by scripts/nva_sync.py. Do not edit: changes are overwritten.
 # Media contributions (podcasts, interviews, op-eds) not already in media.yaml.
 
+- when: "2024-03-31"
+  outlet: "Gudbrandsdølen Dagningen (GD)"
+  title: "Fyller fryseren med vev, blod og avføring: Det gir Solbjørg et nytt liv"
+  url: "https://hdl.handle.net/11250/5214385"
+  kind: "Interview"
+  language: "NO"
+  nva: "0198cc59de7d-45ab19a4-3f51-42e3-835c-96036971f382"
+
 - when: "2022-12-22"
   outlet: "Trening"
   title: "Organsystemer del 1: Forsvarssystemet"
@@ -78,7 +86,7 @@
   title: "Organer del 5: Lever"
   url: "https://www.spreaker.com/episode/48374582"
   kind: "Podcast"
-  language: "NO"
+  language: ""
   nva: "019d25040c52-aa59d18c-f578-4e3a-8f98-da5ac524c192"
 
 - when: "2022-01-10"
@@ -120,3 +128,27 @@
   kind: "Podcast"
   language: "NO"
   nva: "019d253fab9d-c7896f1d-7372-4aed-a3eb-c46d658e10c5"
+
+- when: "2019-10-15"
+  outlet: "NRK P1"
+  title: "Treningseffekter og fedme"
+  url: "https://hdl.handle.net/11250/4448752"
+  kind: "Interview"
+  language: "NO"
+  nva: "0198cc5a724f-be729bf7-cac1-4a34-b76c-15c6026261fa"
+
+- when: "2019-08-10"
+  outlet: "Gudbrandsdølen Dagningen"
+  title: "Trenger 50 deltakere til fedmeforskning: – Ikke et slankeprosjekt"
+  url: "https://hdl.handle.net/11250/4172768"
+  kind: "Interview"
+  language: "NO"
+  nva: "0198cc5aaceb-6739ef9e-2181-4dd9-b7bd-5bd3c7560ebe"
+
+- when: "2019-03-21"
+  outlet: "Gudbrandsdølen Dagningen"
+  title: "Kristian (25) drikker tungtvann for å måle muskelstyrke: - Håper dette er starten på et sprekere liv"
+  url: "https://hdl.handle.net/11250/4976908"
+  kind: "Interview"
+  language: "NO"
+  nva: "0198cc5a6fbd-776b99e2-0fcb-4b1c-a125-2fa7c8d2a719"
