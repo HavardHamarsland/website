@@ -1,6 +1,14 @@
 # Generated from NVA by scripts/nva_sync.py. Do not edit: changes are overwritten.
 # Media contributions (podcasts, interviews, op-eds) not already in media.yaml.
 
+- when: "2026-09-06"
+  outlet: "Nettavisen"
+  title: "Hyller «exercise snacks»: Overraskende effektiv trening"
+  url: "https://hdl.handle.net/11250/5611921"
+  kind: "Interview"
+  language: "NO"
+  nva: "01a276ede580-456947f2-e66b-4200-8d56-8b279d1f26d0"
+
 - when: "2024-03-31"
   outlet: "Gudbrandsdølen Dagningen (GD)"
   title: "Fyller fryseren med vev, blod og avføring: Det gir Solbjørg et nytt liv"
@@ -152,3 +160,11 @@
   kind: "Interview"
   language: "NO"
   nva: "0198cc5a6fbd-776b99e2-0fcb-4b1c-a125-2fa7c8d2a719"
+
+- when: "2016-02-17"
+  outlet: "Dagens Næringsliv"
+  title: "– Proteininntak i form av barer eller pulver er bortkastede penger | DN"
+  url: "https://hdl.handle.net/11250/5611922"
+  kind: "Interview"
+  language: "NO"
+  nva: "01a276f3175c-9e18e564-71ed-41e8-be9e-6cb697b9f5cf"
