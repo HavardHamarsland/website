@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action potential explorer</title>
+<meta name="claude:search" content="An interactive physiology bench for building an excitable cell. Add ions, leak and voltage-gated channels and the sodium–potassium pump, and for a skeletal muscle fibre the T-tubules, DHPR, RyR1, sarcoplasmic reticulum, SERCA, calcium buffers and troponin, then fire the cell and read membrane potential, calcium and force from voltmeters and a force transducer. Includes charge and osmotic balance checks, ATP accounting per enzyme and challenges. A virtual electrophysiology lab for teaching neuron and muscle excitation–contraction coupling.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+.site-back { display: inline-flex; align-items: center; gap: 7px; font: 500 13px var(--font-body);
+  color: var(--muted); text-decoration: none; padding: 6px 0; margin-bottom: 2px; }
+.site-back:hover { color: var(--accent); }
+.site-back b { font-weight: 700; color: var(--ink); }
+</style>
+<style>
+/* Same bench as the muscle mechanics and endurance explorers: amplifier rack on the left, recordings to the right. */
+:root {
+  --paper: #eef0ec; --panel: #fbfbf9; --ink: #1a2028; --muted: #5b646d; --grid: #e1e5e0; --rule: #cdd3cd;
+  --accent: #b1232c; --t2: #2a5e8c; --actin: #c4821a; --myosin: #2d7c71; --base: #9aa2a8;
+  --na: #c4821a; --k: #2a5e8c; --cl: #2d7c71; --ca: #b1232c; --an: #8d959c;
+  --ecf: #e3ebee; --icf: #f4eee6; --sr: #f1dcd6; --lipid: #cdb98f; --tail: #e6dbc2; --prot: #59636c;
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+    --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e;
+    --na: #e2a645; --k: #72a7dc; --cl: #4fb3a5; --ca: #ee5a62; --an: #7d868e;
+    --ecf: #17222a; --icf: #221d19; --sr: #3a2523; --lipid: #8a7a58; --tail: #3a3428; --prot: #aab3bb;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+  --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e;
+  --na: #e2a645; --k: #72a7dc; --cl: #4fb3a5; --ca: #ee5a62; --an: #7d868e;
+  --ecf: #17222a; --icf: #221d19; --sr: #3a2523; --lipid: #8a7a58; --tail: #3a3428; --prot: #aab3bb;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 18px 20px 48px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; border-bottom: 3px solid var(--ink); padding-bottom: 10px; }
+h1 { font-family: var(--font-display); font-stretch: 66%; font-weight: 800; font-size: clamp(32px, 5.4vw, 64px); line-height: .9; text-transform: uppercase; margin: 0; }
+h1 span { color: var(--accent); }
+.lede { max-width: 64ch; margin: 0; color: var(--muted); font-size: 14px; }
+.lede b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; margin-top: 16px; align-items: start; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="site-back" href="/tools/">← <b>Håvard Hamarsland</b><span>· Teaching tools</span></a>
+  
+  <header class="top">
+    <h1>Action potential <span>explorer</span></h1>
+    <p class="lede"><b>Build an excitable cell from its ingredients, then fire it.</b> Add ions, channels and pumps until the cell is balanced and the voltmeter reads a resting potential. Switch to a muscle fibre to follow the signal down the T-tubules to the SR, troponin and the force sensor, and see what each step costs in ATP.</p>
+  </header>
+
+<style>
+aside.controls { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 14px 14px; }
+.drawer-toggle { display: none; }
+.grp > h2 { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: 13px; color: var(--muted); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.grp > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; margin-bottom: 8px; }
+.seg button { flex: 1; font: 500 13px var(--font-body); padding: 9px 4px; min-height: 40px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.seg.small button { font-size: 12px; padding: 7px 2px; min-height: 36px; }
+.seg[hidden] { display: none; }
+.btn { font: 600 13px var(--font-body); padding: 9px 12px; min-height: 40px; border-radius: 7px; border: 1px solid var(--ink); background: var(--ink); color: var(--panel); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.red { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:hover { filter: brightness(1.1); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.btns .btn { flex: 1 1 auto; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+input[type=range]:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid var(--t2); outline-offset: 2px; }
+.ion { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; align-items: center; margin-bottom: 8px; }
+.ion .sym { font: 600 15px var(--font-mono); }
+.ion label { display: grid; gap: 0; font-size: 11.5px; color: var(--muted); }
+.ion label span { display: flex; justify-content: space-between; }
+.ion output { font: 500 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ion .fixed { font-size: 11.5px; color: var(--muted); align-self: center; }
+.ing { border-top: 1px solid var(--grid); padding: 7px 0 6px; }
+.ing:first-of-type { border-top: 0; }
+.ing .hd { display: flex; gap: 8px; align-items: flex-start; }
+.ing input[type=checkbox] { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.ing .nm { flex: 1; font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+.ing .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.ing output { font: 500 12px var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ing .cnt { font-size: 11.5px; color: var(--muted); text-align: right; }
+.ing.off .nm { color: var(--muted); }
+.ing.off input[type=range], .ing.off .cnt { opacity: .35; }
+.note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+.stim-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; font-size: 13px; }
+.stim-row output { font: 500 12px var(--font-mono); }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  body { padding-bottom: 52vh; }
+  aside.controls { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: 50vh; border-radius: 14px 14px 0 0; z-index: 20; box-shadow: 0 -8px 28px rgba(0,0,0,.18); padding-top: 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  aside.controls.collapsed { max-height: 52px; overflow: hidden; }
+  .drawer-toggle { display: flex; position: sticky; top: 0; z-index: 2; width: calc(100% + 28px); margin: 0 -14px; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--panel); border: 0; border-bottom: 1px solid var(--rule); color: var(--ink); font: 700 14px var(--font-body); cursor: pointer; }
+  .wrap { padding: 14px 14px 30px; }
+}
+</style>
+  <div class="layout">
+    <aside class="controls" id="controls" aria-label="Ingredients and stimulator">
+      <button class="drawer-toggle" id="drawerToggle" aria-expanded="true" aria-controls="controls"><span>Ingredients &amp; stimulator</span><span id="drawerChevron">▾</span></button>
+      <section class="grp"><h2>Cell</h2>
+        <div class="seg" id="modeSeg"><button data-v="neuron" aria-pressed="true">Neuron</button><button data-v="muscle" aria-pressed="false">Muscle fibre</button></div>
+        <div class="seg small" id="fibreSeg" hidden><button data-v="fast" aria-pressed="true">Fast (type II)</button><button data-v="slow" aria-pressed="false">Slow (type I)</button></div>
+        <div class="btns"><button class="btn ghost" id="emptyBtn">Start empty</button><button class="btn ghost" id="fullBtn">Complete cell</button></div>
+      </section>
+      <section class="grp"><h2>Stimulator</h2>
+        <div class="btns"><button class="btn red" id="fireBtn">Fire the neuron</button><button class="btn" id="trainBtn">Train</button></div>
+        <div class="stim-row"><label for="hz">Train frequency</label><output id="hzOut">50 Hz</output></div>
+        <input type="range" id="hz" min="1" max="300" step="1" value="50">
+        <div class="stim-row"><label for="nPulse">Pulses in train</label><output id="nOut">10</output></div>
+        <input type="range" id="nPulse" min="2" max="200" step="1" value="10">
+        <div class="btns"><button class="btn ghost" id="injBtn">Electrode pulse</button></div>
+        <div class="stim-row"><label for="amp">Pulse current (1 ms)</label><output id="ampOut">40 µA/cm²</output></div>
+        <input type="range" id="amp" min="0" max="150" step="1" value="40">
+      </section>
+      <section class="grp"><h2>Clock</h2>
+        <div class="seg small" id="speedSeg"></div>
+        <div class="btns"><button class="btn ghost" id="pauseBtn">Pause</button><button class="btn ghost" id="clearBtn">Clear traces</button></div>
+        <p class="note" id="speedNote"></p>
+      </section>
+      <section class="grp"><h2>Ions (mM)</h2>
+        <p class="note">Outside is the bath. Inside values change as ions cross the membrane.</p>
+        <div id="ionHost"></div>
+      </section>
+      <div id="ingHost"></div>
+    </aside>
+<style>
+main { display: grid; gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--ink); border-radius: 8px; padding: 8px 11px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--font-mono); font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.tile .v small { font-size: 12px; color: var(--muted); margin-left: 3px; }
+.tile .d { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.tile.hot { border-left-color: var(--accent); }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 12px; }
+.card h3 { font-family: var(--font-display); font-stretch: 78%; font-weight: 700; font-size: 19px; margin: 0; }
+.card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.cap { font-size: 13px; color: var(--muted); margin: 2px 0 8px; max-width: 80ch; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+</style>
+    <main>
+      <div class="tiles" id="tiles"></div>
+<style>
+.hero { position: relative; width: 100%; aspect-ratio: 1000 / 560; border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); background: var(--icf); }
+.hero svg, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero canvas { pointer-events: none; }
+.scene text { font-family: var(--font-body); fill: var(--muted); font-size: 13px; }
+.scene .lbl { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.scene .zone { fill: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.scene .mono { font-family: var(--font-mono); }
+.scene .ecf { fill: var(--ecf); } .scene .icf { fill: var(--icf); } .scene .srf { fill: var(--sr); stroke: var(--lipid); stroke-width: 3; }
+.scene .prot { fill: var(--prot); } .scene .absent { fill: none; stroke: var(--base); stroke-dasharray: 3 3; }
+.scene .meter { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.scene .wire { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.scene .glass { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.scene .term { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; }
+.scene .ves { fill: var(--base); opacity: .6; }
+.hero-cap { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.hero-cap b { font-family: var(--font-mono); font-weight: 500; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+</style>
+      <section class="card">
+        <div class="card-h"><div><h3 id="heroTitle">The membrane bench</h3><p class="cap" id="heroCap">A patch of membrane between the extracellular fluid and the cytoplasm. Dots are ions: their density shows concentration, and dots crossing the membrane show net flow right now.</p></div></div>
+        <div class="hero" id="hero"><svg class="scene" id="scene" viewBox="0 0 1000 560" role="img" aria-label="Membrane with channels, pumps, electrodes and the cell interior"></svg><canvas id="ions"></canvas></div>
+        <div class="hero-cap" id="heroLegend"></div>
+      </section>
+<style>
+svg.plot { width: 100%; display: block; }
+.plot .gl { stroke: var(--grid); stroke-width: 1; }
+.plot .ax { stroke: var(--ink); stroke-width: 1.2; }
+.plot .tk { fill: var(--muted); font: 11px var(--font-mono); }
+.plot .al { fill: var(--ink); font: 600 12px var(--font-body); }
+.plot .el { font: 11px var(--font-mono); }
+</style>
+      <section class="card">
+        <div class="card-h"><div><h3>Recordings</h3><p class="cap" id="recCap">Membrane potential from the voltmeter, with each ion's equilibrium potential dashed.</p></div></div>
+        <svg class="plot" id="rec" role="img" aria-label="Recorded traces"></svg>
+      </section>
+<style>
+.bal { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 76px; gap: 8px; align-items: center; font-size: 12.5px; }
+.bar-row .lab { color: var(--muted); }
+.bar-row .val { font: 500 12px var(--font-mono); text-align: right; white-space: nowrap; }
+.track { position: relative; height: 14px; background: var(--grid); border-radius: 4px; overflow: hidden; display: flex; }
+.track i { display: block; height: 100%; }
+.verdict { font-size: 13px; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--rule); }
+.verdict.ok { border-color: var(--myosin); }
+.verdict.bad { border-color: var(--accent); }
+.verdict b { font-weight: 600; }
+table.flux { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.flux th, table.flux td { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: right; font-variant-numeric: tabular-nums; }
+table.flux th:first-child, table.flux td:first-child { text-align: left; }
+table.flux th { color: var(--muted); font-weight: 500; }
+table.flux td { font-family: var(--font-mono); }
+.scroll { overflow-x: auto; }
+</style>
+      <div class="two">
+        <section class="card">
+          <h3>Balance sheet</h3>
+          <p class="cap">A cell at rest must be electroneutral on both sides, match the osmolarity outside, and pump out exactly what leaks in.</p>
+          <div class="bal" id="balance"></div>
+        </section>
+        <section class="card">
+          <h3>ATP ledger</h3>
+          <p class="cap">ATP used by each energy-consuming enzyme right now, per litre of cell water, and what the last stimulus cost.</p>
+          <div class="bal" id="energy"></div>
+        </section>
+      </div>
+<style>
+.goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 18px; }
+.goals li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 13.5px; align-items: start; }
+.goals .mk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; font: 700 13px var(--font-body); color: var(--panel); }
+.goals li.done .mk { background: var(--myosin); border-color: var(--myosin); }
+.goals li small { display: block; color: var(--muted); font-size: 12.5px; }
+.experiments { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 6px; }
+.exp { border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; display: grid; gap: 4px; align-content: start; }
+.exp b { font-size: 14px; }
+.exp p { margin: 0; font-size: 13px; color: var(--muted); }
+.exp button { justify-self: start; margin-top: 4px; }
+.notes { columns: 2 340px; column-gap: 28px; font-size: 13px; }
+.notes h4 { font-family: var(--font-display); font-stretch: 78%; font-size: 15px; margin: 10px 0 3px; break-after: avoid; }
+.notes p, .notes li { margin: 0 0 6px; }
+.notes ul { padding-left: 18px; margin: 0 0 6px; }
+.refs { font-size: 12.5px; color: var(--muted); padding-left: 18px; columns: 2 360px; column-gap: 28px; }
+.refs li { margin-bottom: 4px; break-inside: avoid; }
+.refs a { color: var(--t2); }
+</style>
+      <section class="card">
+        <h3>Challenges</h3>
+        <p class="cap" id="goalCap">Start from an empty cell and tick these off in order. Each one checks the model live.</p>
+        <ul class="goals" id="goals"></ul>
+      </section>
+      <section class="card">
+        <h3>Try this</h3>
+        <p class="cap">Each button sets up an experiment on a complete cell. Predict the result before you press it.</p>
+        <div class="experiments" id="experiments"></div>
+      </section>
+      <section class="card">
+        <h3>How the model works</h3>
+        <div class="notes">
+          <h4>One patch, two time scales</h4>
+          <p>The cell is one well-mixed compartment behind a membrane with a capacitance of 1 µF/cm². Each channel is a conductance with a Nernst reversal potential computed from the current concentrations, and every ion that crosses changes those concentrations. Voltage is integrated with an implicit step of 0.01 ms; at the fast-forward speeds the voltage and gates sit at their steady state while the ions run down or recover over minutes and hours.</p>
+          <h4>Ions, charge and water</h4>
+          <ul>
+            <li><strong>Concentrations:</strong> mammalian values at 37 °C (Hille 2001; Sejersted &amp; Sjøgaard 2000). Cl⁻ is passively distributed, so E<sub>Cl</sub> ends up at the resting potential.</li>
+            <li><strong>A⁻:</strong> proteins and organic phosphates that cannot cross. Inside they carry on average −1.2 charges per particle (an assumption that lets osmolarity and charge balance together).</li>
+            <li><strong>Charge:</strong> 1 mM of unpaired charge would put about 32 V across a 20 µm soma. Bulk solutions are therefore electroneutral; the resting potential needs only a few µM of charge on the membrane.</li>
+            <li><strong>Water:</strong> follows osmolarity instantly. Without the pump, Na⁺ and Cl⁻ leak in, water follows and the cell swells (the pump–leak model; Tosteson &amp; Hoffman 1960).</li>
+          </ul>
+          <h4>Channels and pumps</h4>
+          <ul>
+            <li><strong>Nav and Kv:</strong> Hodgkin–Huxley type gates with the mammalian rate functions of Traub &amp; Miles (1991) as used by Pospischil et al. (2008), scaled for 37 °C. Counting Na⁺ through the voltage-gated channels across the whole action potential, starting from −50 mV, 1.19 times the theoretical minimum enters in the neuron and 1.26 in the muscle fibre, against the 1.25 Carter &amp; Bean (2009) measured in cortical pyramidal cells. The ratio depends on where you start counting: referenced to the resting potential it falls to 0.95 and 0.88, because the synapse supplies part of the depolarisation, and counting only as far as the peak gives about 1.0 because the Na⁺ that enters during repolarisation is left out.</li>
+            <li><strong>Channel counts:</strong> conductance divided by a typical single-channel conductance (15–20 pS for Nav, 10 pS for Kv, 1.5 pS for ClC-1).</li>
+            <li><strong>Na⁺/K⁺ pump:</strong> 3 Na⁺ out, 2 K⁺ in and one ATP per cycle at up to 100 cycles/s. Its rate rises steeply with intracellular Na⁺ and is voltage-dependent (Luo &amp; Rudy 1994). The complete cells are calibrated so that pump and leaks balance exactly at rest. The muscle needs ~690 pumps/µm², in line with ouabain-binding estimates; excitation can raise pump activity many-fold (Clausen 2003).</li>
+            <li><strong>Muscle:</strong> ClC-1 carries 86% of the resting conductance here, against ~80% reported for human muscle (Pedersen et al. 2016). 75% of the membrane lines the T-tubules, whose lumen (0.67% of fibre volume) exchanges K⁺ with the interstitium with a 350 ms time constant, so K⁺ accumulates during trains (Sejersted &amp; Sjøgaard 2000).</li>
+          </ul>
+          <h4>Excitation–contraction coupling</h4>
+          <ul>
+            <li><strong>Release:</strong> DHPR voltage sensors gate RyR1 with Ca²⁺-dependent inactivation. One AP releases 323 µM (fast) or 127 µM (slow) per litre of myoplasm in about 1 ms, against 346 and 127 µM measured in mouse fibres (Baylor &amp; Hollingworth 2003). Later pulses in a 50 Hz train release about 35% (fast) and 23% (slow) of the first; they measured peak release rates of 10–30% and 20–30% of the first at 67 Hz, so the fast fibre releases somewhat too much on later pulses. Peak free Ca²⁺ reaches 4.5 and 2.9 µM here, well below the 18.5 and 9.4 µM they recorded, because this model's buffers are set for human fibres at 37 °C rather than mouse fibres at 16 °C — treat the fibre-type contrast as real and the absolute peak as approximate.</li>
+            <li><strong>SR content:</strong> 0.85 (fast) and 0.76 (slow) mmol per litre of fibre, with a maximum of 1.8 and 1.45, from human vastus lateralis (Lamboley et al. 2013). Calsequestrin binds most of it.</li>
+            <li><strong>Buffers:</strong> troponin (240 or 140 µM sites), ATP, SERCA's own binding sites and optional parvalbumin, which is abundant in mouse fast fibres and nearly absent in human muscle.</li>
+            <li><strong>Force:</strong> a cooperative thin-filament switch and a two-state cross-bridge cycle, with one series elastic element (tendon, Z-discs and cross-bridge compliance, time constant 32 ms) between the cross-bridges and the force sensor, scaled so that a 200 Hz tetanus reads 100% for each fibre type. Half-maximal force at ~0.7 µM Ca²⁺ (assumption, intact-fibre range). A twitch is 33% (fast) and 31% (slow) of the tetanus here, against 0.15–0.3 for whole human muscle, because the active state ends before the series elasticity is fully stretched. Time to peak and half-relaxation are 38 and 43 ms (fast) and 82 and 102 ms (slow), in the range of human fast and slow motor units. Force reaches half its maximum at about 30 Hz in the fast fibre and 14 Hz in the slow, and fuses (above 80%) from about 80 and 50 Hz.</li>
+            <li><strong>SERCA:</strong> its rate rises very steeply with Ca²⁺ (fifth power of the fraction of pumps with Ca²⁺ bound). That is a modelling choice: it lets the pump clear a twitch in tens of milliseconds while costing only a few µM ATP/s at resting Ca²⁺, in line with estimates that Ca²⁺ cycling is a large but not dominant part of resting muscle metabolism.</li>
+            <li><strong>ATP:</strong> SERCA moves 2 Ca²⁺ per ATP and each cross-bridge cycle uses one. During a tetanus Ca²⁺ cycling takes about 43% of the total in the fast fibre and 32–37% in the slow fibre here; Barclay et al. (2007) report 30–40% across muscles, so the fast fibre sits a little above that range. Total ATP turnover in a 100 Hz tetanus is about 10 mM/s (fast) and 3 mM/s (slow): the Ca²⁺ release amounts come from mouse fibres, and a whole human muscle at maximal effort turns over nearer 2 mM/s, so read the split as more reliable than the absolute rate. PCr and mitochondria are assumed to hold ATP near 7 mM.</li>
+          </ul>
+          <h4>Simplified or left out</h4>
+          <p>One compartment means no propagation, no end-plate geometry and one voltage for surface and T-tubules.</p>
+            <p>Two limits are worth knowing before you draw conclusions from an experiment here. First, the fibre never becomes inexcitable. The Traub–Miles inactivation curve used for the gates is half-maximal near −42 mV, where real Nav1.4 sits around −70 to −80 mV, so raising extracellular K⁺ depolarises this fibre without inactivating its sodium channels: at 13 mM K⁺ it still fires a full spike and twitches normally, where a real fibre would be failing. Slow inactivation is absent for the same reason. Potassium does accumulate in the T-tubules during a train, and the action potentials do shrink a little, but the force loss of real fatigue is not reproduced.</p>
+            <p>Second, the fibre is held at fixed length, and all of its compliance is lumped into one series elastic element, so the twitch sits at the top of the whole-muscle range and shortening, the force–length and force–velocity relations are left to the muscle mechanics explorer. Adding parvalbumin brings the fast twitch down to about 19% and speeds relaxation, as it should, but in this model it also holds a 200 Hz tetanus to about 70%, which real fast fibres do not show: use it as a twitch experiment. Neuronal Ca²⁺ handling, Na⁺/Ca²⁺ exchange, H⁺ and Mg²⁺ are simplified.</p>
+        </div>
+        <h4 style="font-family:var(--font-display);font-stretch:78%;margin:14px 0 6px">References</h4>
+        <ol class="refs">
+          <li>Attwell D, Laughlin SB (2001) An energy budget for signaling in the grey matter of the brain. J Cereb Blood Flow Metab 21:1133–1145. <a href="https://doi.org/10.1097/00004647-200110000-00001">doi</a></li>
+          <li>Barclay CJ, Woledge RC, Curtin NA (2007) Energy turnover for Ca²⁺ cycling in skeletal muscle. J Muscle Res Cell Motil 28:259–274. <a href="https://doi.org/10.1007/s10974-007-9116-7">doi</a></li>
+          <li>Baylor SM, Hollingworth S (2003) Sarcoplasmic reticulum calcium release compared in slow-twitch and fast-twitch fibres of mouse muscle. J Physiol 551:125–138. <a href="https://doi.org/10.1113/jphysiol.2003.041608">doi</a></li>
+          <li>Baylor SM, Hollingworth S (2012) Intracellular calcium movements during excitation–contraction coupling in mammalian slow-twitch and fast-twitch muscle fibers. J Gen Physiol 139:261–272. <a href="https://doi.org/10.1085/jgp.201210773">doi</a></li>
+          <li>Carter BC, Bean BP (2009) Sodium entry during action potentials of mammalian neurons: incomplete inactivation and reduced metabolic efficiency in fast-spiking neurons. Neuron 64:898–909. <a href="https://doi.org/10.1016/j.neuron.2009.12.011">doi</a></li>
+          <li>Clausen T (2003) Na⁺-K⁺ pump regulation and skeletal muscle contractility. Physiol Rev 83:1269–1324. <a href="https://doi.org/10.1152/physrev.00011.2003">doi</a></li>
+          <li>Hille B (2001) Ion Channels of Excitable Membranes, 3rd ed. Sinauer.</li>
+          <li>Lamboley CR, Murphy RM, McKenna MJ, Lamb GD (2013) Endogenous and maximal sarcoplasmic reticulum calcium content and calsequestrin expression in type I and type II human skeletal muscle fibres. J Physiol 591:6053–6068. <a href="https://doi.org/10.1113/jphysiol.2013.265900">doi</a></li>
+          <li>Luo CH, Rudy Y (1994) A dynamic model of the cardiac ventricular action potential. I. Circ Res 74:1071–1096.</li>
+          <li>Pedersen TH, Riisager A, de Paoli FV, Chen TY, Nielsen OB (2016) Role of physiological ClC-1 Cl⁻ ion channel regulation for the excitability and function of working skeletal muscle. J Gen Physiol 147:291–308. <a href="https://doi.org/10.1085/jgp.201611582">doi</a></li>
+          <li>Pospischil M, Toledo-Rodriguez M, Monier C et al. (2008) Minimal Hodgkin–Huxley type models for different classes of cortical and thalamic neurons. Biol Cybern 99:427–441.</li>
+          <li>Sejersted OM, Sjøgaard G (2000) Dynamics and consequences of potassium shifts in skeletal muscle and heart during exercise. Physiol Rev 80:1411–1481. <a href="https://doi.org/10.1152/physrev.2000.80.4.1411">doi</a></li>
+          <li>Tosteson DC, Hoffman JF (1960) Regulation of cell volume by active cation transport in high and low potassium sheep red cells. J Gen Physiol 44:169–194.</li>
+          <li>Traub RD, Miles R (1991) Neuronal Networks of the Hippocampus. Cambridge University Press.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+/* Excitable-cell model for the Action potential explorer.
+   One membrane patch (lumped), pump–leak ion balance, Hodgkin–Huxley-type gating,
+   and for the muscle fibre: T-tubular K+, DHPR–RyR1 release, SERCA, Ca2+ buffers,
+   troponin, cross-bridges and ATP accounting.
+   Units: V mV · t ms · I µA/cm² · g mS/cm² · ions mM · Ca2+ subsystem µM. */
+(function (root) {
+'use strict';
+const F = 96485.33, RTF = 8.314462 * 310.15 / 96485.33 * 1000;   // 26.73 mV at 37 °C
+const ZA = -1.2;          // mean charge per impermeant intracellular osmole (proteins, organic phosphates)
+const exprel = x => Math.abs(x) < 1e-6 ? 1 + x / 2 : (Math.exp(x) - 1) / x;
+const nernst = (z, co, ci) => RTF / z * Math.log(Math.max(co, 1e-9) / Math.max(ci, 1e-9));
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+
+/* Traub & Miles (1991) rate functions in the form used by Pospischil et al. (2008), 1/ms */
+function tm(V, VT) {
+  const u = V - VT;
+  return {
+    am: 0.32 * 4 / exprel((13 - u) / 4), bm: 0.28 * 5 / exprel((u - 40) / 5),
+    ah: 0.128 * Math.exp((17 - u) / 18), bh: 4 / (1 + Math.exp((40 - u) / 5)),
+    an: 0.032 * 5 / exprel((15 - u) / 5), bn: 0.5 * Math.exp((10 - u) / 40)
+  };
+}
+
+/* ---------- cell types ---------- */
+const MODES = {
+  neuron: {
+    label: 'Neuron', S: 3000, volL: 4.19e-12, areaUm2: 1257, fT: 0, vT: 0, tauT: 0,
+    VTna: -56.2, VTk: -56.2, dVh: -6, phiH: 3.5, phiK: 0.8, pNaSyn: 0.58, KmNa: 15, KmK: 1.5, Vrest: -70,
+    conc: { o: { Na: 145, K: 4, Cl: 120, Ca: 1.2 }, i: { Na: 12, K: 140, Ca: 1e-4 } },
+    synTau: [0.2, 2.0], synDelay: 0.6
+  },
+  muscle: {
+    label: 'Muscle fibre', S: 4270, volL: null, fT: 0.75, vT: 0.0067, tauT: 350, fPers: 0,
+    VTna: -57, VTk: -57, dVh: -6, phiH: 3.5, phiK: 0.3, pNaSyn: 0.55, KmNa: 15, KmK: 1.0, Vrest: -87,
+    conc: { o: { Na: 145, K: 4.5, Cl: 116, Ca: 1.2 }, i: { Na: 10, K: 155, Ca: 5e-5 } },
+    synTau: [0.15, 1.0], synTauNoAChE: 9, synDelay: 0.8, gEP: 1.0
+  }
+};
+
+/* Fibre types (37 °C). Ca2+ release amounts follow mouse fibres (Baylor & Hollingworth 2003),
+   SR Ca2+ content follows human fibres (Lamboley et al. 2013). Per litre of myoplasmic water. */
+const FIBRE = {
+  fast: { label: 'Fast (type II)', srFrac: 0.05, Bcsq: 40000, Kcsq: 800, krel: 1.05, Vup: 80, Kup: 0.45,
+          Btn: 240, Bs: 240, xTet: 0.309, f: 0.048, g: 0.068, load: 0.85, max: 1.79, pv: 0 },
+  slow: { label: 'Slow (type I)', srFrac: 0.03, Bcsq: 40000, Kcsq: 800, krel: 0.15, Vup: 9, Kup: 0.45,
+          Btn: 140, Bs: 100, xTet: 0.465, f: 0.016, g: 0.014, load: 0.76, max: 1.45, pv: 0 }
+};
+const HEADS = 300, MG = 1000, BATP = 800, KATP = 200;          // µM
+const K = { tnOn: 0.24, tnOff: 0.3, theta50: 0.36, nA: 4.5, ki: 0.8, kiK: 2, tauRec: 50, dV: -20, dk: 5, tauD: 0.4, sOn: 0.3, sKd: 0.25, sPow: 5, tauSE: 32 };
+const PV_ONCA = 0.125, PV_OFFCA = 0.0015, PV_ONMG = 3.3e-5, PV_OFFMG = 0.012;
+
+/* ---------- ingredients ---------- */
+// typ: value when added; unit text; per: single-channel conductance (pS) or turnover, to show counts
+const ING = {
+  neuron: [
+    { k: 'kleak', grp: 'ch', name: 'K⁺ leak channels', sub: 'K2P family, open at rest', ion: 'K', unit: 'mS/cm²', min: 0, max: 0.3, step: 0.005, typ: 0.05, pS: 20 },
+    { k: 'naleak', grp: 'ch', name: 'Na⁺ leak channels', sub: 'NALCN', ion: 'Na', unit: 'mS/cm²', min: 0, max: 0.05, step: 0.0005, typ: null, pS: 20 },
+    { k: 'cl', grp: 'ch', name: 'Cl⁻ channels', sub: 'open at rest', ion: 'Cl', unit: 'mS/cm²', min: 0, max: 0.2, step: 0.005, typ: 0.02, pS: 10 },
+    { k: 'nav', grp: 'vg', name: 'Voltage-gated Na⁺ channels', sub: 'Nav1.x', ion: 'Na', unit: 'mS/cm²', min: 0, max: 150, step: 1, typ: 60, pS: 15 },
+    { k: 'kv', grp: 'vg', name: 'Voltage-gated K⁺ channels', sub: 'Kv, delayed rectifier', ion: 'K', unit: 'mS/cm²', min: 0, max: 60, step: 0.5, typ: 25, pS: 10 },
+    { k: 'cav', grp: 'vg', name: 'Voltage-gated Ca²⁺ channels', sub: 'Cav, high-voltage activated', ion: 'Ca', unit: 'mS/cm²', min: 0, max: 2, step: 0.02, typ: 0.45, pS: 2 },
+    { k: 'pump', grp: 'tr', name: 'Na⁺/K⁺ pumps', sub: 'Na⁺/K⁺-ATPase, 3 Na⁺ out, 2 K⁺ in, 1 ATP', ion: 'NaK', unit: 'per µm²', min: 0, max: 3000, step: 10, typ: null },
+    { k: 'pmca', grp: 'tr', name: 'Ca²⁺ pumps', sub: 'PMCA, 1 Ca²⁺ out per ATP', ion: 'Ca', unit: 'µM/s', min: 0, max: 200, step: 1, typ: 40 },
+    { k: 'syn', grp: 'syn', name: 'Synapses from the neuron', sub: 'glutamate → AMPA receptors', ion: 'NaK', unit: 'active synapses', min: 0, max: 120, step: 1, typ: 60 }
+  ],
+  muscle: [
+    { k: 'kir', grp: 'ch', name: 'K⁺ channels open at rest', sub: 'Kir2.1, inward rectifier', ion: 'K', unit: 'mS/cm²', min: 0, max: 0.3, step: 0.005, typ: 0.045, pS: 25 },
+    { k: 'naleak', grp: 'ch', name: 'Na⁺ leak', sub: 'background Na⁺ entry', ion: 'Na', unit: 'mS/cm²', min: 0, max: 0.05, step: 0.0005, typ: null, pS: 20 },
+    { k: 'cl', grp: 'ch', name: 'Cl⁻ channels', sub: 'ClC-1, ~80% of resting conductance', ion: 'Cl', unit: 'mS/cm²', min: 0, max: 0.6, step: 0.01, typ: 0.16, pS: 1.5 },
+    { k: 'nav', grp: 'vg', name: 'Voltage-gated Na⁺ channels', sub: 'Nav1.4', ion: 'Na', unit: 'mS/cm²', min: 0, max: 150, step: 1, typ: 60, pS: 20 },
+    { k: 'kv', grp: 'vg', name: 'Voltage-gated K⁺ channels', sub: 'Kv, delayed rectifier', ion: 'K', unit: 'mS/cm²', min: 0, max: 60, step: 0.5, typ: 35, pS: 10 },
+    { k: 'pump', grp: 'tr', name: 'Na⁺/K⁺ pumps', sub: 'Na⁺/K⁺-ATPase α1/α2, 3 Na⁺ out, 2 K⁺ in, 1 ATP', ion: 'NaK', unit: 'per µm²', min: 0, max: 2000, step: 10, typ: null },
+    { k: 'nachr', grp: 'syn', name: 'ACh receptors at the end-plate', sub: 'nicotinic, cation channels', ion: 'NaK', unit: '% of normal', min: 0, max: 150, step: 1, typ: 100 },
+    { k: 'ache', grp: 'syn', name: 'Acetylcholinesterase', sub: 'clears ACh from the cleft', unit: 'on/off', bool: true, typ: 1 },
+    { k: 'ttub', grp: 'ec', name: 'T-tubules', sub: 'carry the AP into the fibre', unit: 'on/off', bool: true, typ: 1 },
+    { k: 'dhpr', grp: 'ec', name: 'DHPR voltage sensors', sub: 'Cav1.1 in the T-tubule wall', unit: 'on/off', bool: true, typ: 1 },
+    { k: 'ryr', grp: 'ec', name: 'RyR1 release channels', sub: 'in the SR, coupled to DHPR', unit: '% of normal', min: 0, max: 150, step: 1, typ: 100 },
+    { k: 'srload', grp: 'ec', name: 'Ca²⁺ stored in the SR', sub: 'mmol per litre of fibre', unit: 'mM', min: 0, max: 1.8, step: 0.01, typ: null },
+    { k: 'csq', grp: 'ec', name: 'Calsequestrin', sub: 'buffers Ca²⁺ inside the SR', unit: '% of normal', min: 0, max: 150, step: 1, typ: 100 },
+    { k: 'serca', grp: 'ec', name: 'SERCA pumps', sub: '2 Ca²⁺ into the SR per ATP', unit: '% of normal', min: 0, max: 200, step: 1, typ: 100 },
+    { k: 'pv', grp: 'ec', name: 'Parvalbumin', sub: 'cytosolic buffer; rich in mouse fast fibres, scarce in human', unit: 'µM sites', min: 0, max: 2000, step: 50, typ: 0 },
+    { k: 'tn', grp: 'mf', name: 'Troponin–tropomyosin', sub: 'the Ca²⁺ switch on actin', unit: 'on/off', bool: true, typ: 1 },
+    { k: 'myo', grp: 'mf', name: 'Myosin cross-bridges', sub: '1 ATP per cycle', unit: 'on/off', bool: true, typ: 1 },
+    { k: 'atp', grp: 'mf', name: 'ATP supply', sub: 'kept at ~7 mM by PCr and mitochondria', unit: 'on/off', bool: true, typ: 1 }
+  ]
+};
+
+/* ---------- helpers ---------- */
+function conc(s) { const w = s.w; return { Na: s.n.Na / w, K: s.n.K / w, Cl: s.n.Cl / w, A: s.n.A / w, U: s.n.U / w }; }
+function osmIn(s) { return (s.n.Na + s.n.K + s.n.Cl + s.n.A / Math.abs(ZA) + s.n.U) / s.w; }
+function osmOut(s) { const o = s.o; return o.Na + o.K + o.Cl + o.Ca + o.A + o.U; }
+function chargeIn(s) { const c = conc(s); return c.Na + c.K - c.Cl - c.A + 2 * caFreeMM(s); }
+function chargeOut(s) { const o = s.o; return o.Na + o.K + 2 * o.Ca - o.Cl - o.A; }
+function caFreeMM(s) { return (s.mode === 'muscle' ? s.ca.c : s.nca.c) * 1e-3; }
+function hasT(s) { return s.mode === 'muscle' && s.ing.ttub > 0; }
+function quadFree(T, B, K) { const b = K + B - T; return Math.max(0, (-b + Math.sqrt(b * b + 4 * T * K)) / 2); }
+function synNorm(tr, td) { const tp = td * tr / (td - tr) * Math.log(td / tr); return 1 / (Math.exp(-tp / td) - Math.exp(-tp / tr)); }
+function kirRect(dv) { return 1 / (1 + Math.exp((dv - 10) / 12)); }
+function pumpFV(V, Nao) { const v = V / RTF, sig = (Math.exp(Nao / 67.3) - 1) / 7; return 1 / (1 + 0.1245 * Math.exp(-0.1 * v) + 0.0365 * sig * Math.exp(-v)); }
+const PUMP_UA_PER = 1.6e-3;  // µA/cm² per pump/µm² at 100 cycles/s
+
+function pumpParts(s, V, c) {
+  const P = s.P, I = s.ing;
+  if (!(I.pump > 0) || !atpOn(s)) return { tot: 0, T: 0 };
+  const imax = I.pump * PUMP_UA_PER;
+  const na3 = Math.pow(Math.max(c.Na, 0), 3), fNa = na3 / (na3 + Math.pow(P.KmNa, 3));
+  const fK = k => k / (k + P.KmK);
+  const fv = pumpFV(V, s.o.Na);
+  const fT = hasT(s) ? P.fT : 0;
+  const base = imax * fNa * fv;
+  const T = base * fT * fK(s.KT), Sf = base * (1 - fT) * fK(s.o.K);
+  return { tot: T + Sf, T };
+}
+function atpOn(s) { return s.mode === 'neuron' ? true : s.ing.atp > 0; }
+
+/* steady-state gate values */
+function gatesInf(V, P) {
+  const a = tm(V, P.VTna), ah = tm(V, P.VTna + P.dVh), b = tm(V, P.VTk);
+  return { m: a.am / (a.am + a.bm), h: ah.ah / (ah.ah + ah.bh), n: b.an / (b.an + b.bn), q: 1 / (1 + Math.exp(-(V + 20) / 9)), r: 1 / (1 + Math.exp((V + 30) / 7)) };
+}
+
+/* Ionic conductances (g) and reversal (E) for the present state; gates given.
+   Returns per-ion pieces so that fluxes can be computed. */
+function ionic(s, V, gt, synG) {
+  const P = s.P, I = s.ing, c = conc(s), o = s.o;
+  const fT = hasT(s) ? P.fT : 0, fS = 1 - fT;
+  const ENa = nernst(1, o.Na, c.Na), EKo = nernst(1, o.K, c.K), EKt = fT ? nernst(1, s.KT, c.K) : EKo;
+  const ECl = nernst(-1, o.Cl, c.Cl), ECa = nernst(2, o.Ca, caFreeMM(s));
+  const r = { ENa, EKo, EKt, ECl, ECa, fT, fS, gNa: 0, gK: 0, gKE: 0, gCl: 0, gCa: 0, gKT: 0, kTE: 0 };
+  // Na
+  const gNav = (I.nav || 0) * gt.m * gt.m * gt.m * (gt.h + (P.fPers || 0) * (1 - gt.h));
+  const gNaL = I.naleak || 0;
+  const pNa = P.pNaSyn, pK = 1 - pNa;
+  r.gNav = gNav; r.gNaL = gNaL; r.gSyn = synG;
+  r.gNa = gNav + gNaL + synG * pNa;
+  // K (split surface / T-lumen)
+  const gKv = (I.kv || 0) * Math.pow(gt.n, 4);
+  let gKbS = 0, gKbT = 0;
+  if (s.mode === 'neuron') { gKbS = I.kleak || 0; gKbT = 0; }
+  else if (I.kir > 0) {
+    gKbS = I.kir * Math.sqrt(Math.max(o.K, 0) / 4.5) * kirRect(V - EKo);
+    gKbT = I.kir * Math.sqrt(Math.max(s.KT, 0) / 4.5) * kirRect(V - EKt);
+  }
+  r.gKv = gKv; r.gKb = fS * gKbS + fT * gKbT;
+  const gKs = fS * (gKv + gKbS) + synG * pK;          // synapse sits on the surface
+  const gKt = fT * (gKv + gKbT);
+  r.gK = gKs + gKt; r.gKE = gKs * EKo + gKt * EKt; r.gKT = gKt; r.EKmix = r.gK > 0 ? r.gKE / r.gK : EKo;
+  // Cl
+  r.gCl = I.cl || 0;
+  // Ca (neuron only; skeletal DHPR current is tiny and slow, left out)
+  r.gCa = s.mode === 'neuron' ? (I.cav || 0) * gt.q * gt.q * gt.r : 0;
+  r.G = r.gNa + r.gK + r.gCl + r.gCa;
+  r.GE = r.gNa * ENa + r.gKE + r.gCl * ECl + r.gCa * ECa;
+  return r;
+}
+
+function totalI(s, V, ss) {           // total membrane current with gates at steady state (slow mode)
+  const gt = ss ? gatesInf(V, s.P) : s.gt;
+  const c = conc(s), io = ionic(s, V, gt, 0);
+  return io.G * V - io.GE + pumpParts(s, V, c).tot;
+}
+
+/* ---------- state construction ---------- */
+function blankIng(mode) { const o = {}; ING[mode].forEach(d => o[d.k] = 0); return o; }
+
+function makeState(mode, preset, fibre) {
+  const P = MODES[mode];
+  const s = { mode, P, fibre: fibre || 'fast', t: 0, w: 1, V: 0, KT: 0,
+    o: { Na: 0, K: 0, Cl: 0, Ca: 0, A: 0, U: 0 }, n: { Na: 0, K: 0, Cl: 0, A: 0, U: 0 },
+    gt: { m: 0, h: 1, n: 0, q: 0, r: 1 }, syn: { r: 0, d: 0 }, ing: blankIng(mode),
+    nca: { c: 0, tot: 0, kappa: 50 }, caLeakG: 0, pmcaLeak: 0,
+    ca: { c: 0.05, tn: 0, pvCa: 0, pvMg: 0, sb: 0, sr: 0, d: 0, i: 0, A: 0, X: 0, Xr: 0, F: 0, kleak: 0 },
+    stim: { queue: [], inj: [], amp: 0 }, acc: newAcc(), events: [], warn: '' };
+  if (preset === 'complete') completeCell(s);
+  else { s.V = 0; s.KT = 0; }
+  return s;
+}
+function newAcc() { return { naIn: 0, naNav: 0, kOut: 0, atpPump: 0, atpSerca: 0, atpMyo: 0, atpPmca: 0, caRel: 0, caUp: 0 }; }
+
+function setOutside(s, o) {
+  Object.assign(s.o, o);
+  const pos = s.o.Na + s.o.K + 2 * s.o.Ca;
+  s.o.A = Math.max(0, pos - s.o.Cl);       // other anions (HCO3⁻, phosphate, plasma proteins)
+}
+
+function completeCell(s) {
+  const P = s.P, cfg = P.conc, mode = s.mode;
+  setOutside(s, { Na: cfg.o.Na, K: cfg.o.K, Cl: cfg.o.Cl, Ca: cfg.o.Ca, U: 0 });
+  ING[mode].forEach(d => { if (d.typ !== null) s.ing[d.k] = d.typ; });
+  if (mode === 'muscle') s.ing.pv = FIBRE[s.fibre].pv;
+  const V = P.Vrest;
+  s.V = V;
+  // Cl passively distributed at rest
+  const Cli = cfg.o.Cl * Math.exp(V / RTF);
+  s.n.Na = cfg.i.Na; s.n.K = cfg.i.K; s.n.Cl = Cli; s.w = 1;
+  s.KT = s.o.K;
+  const caI = mode === 'muscle' ? 0 : cfg.i.Ca * 1e3;  // µM
+  s.n.A = s.n.Na + s.n.K - s.n.Cl;          // charge of impermeant anions (mEq)
+  // uncharged osmolytes inside (amino acids, sugars) so that osmolarity matches the outside
+  s.n.U = Math.max(0, osmOut(s) - (s.n.Na + s.n.K + s.n.Cl + s.n.A / Math.abs(ZA)));
+  if (s.n.U === 0) s.o.U = (s.n.Na + s.n.K + s.n.Cl + s.n.A / Math.abs(ZA)) - (osmOut(s));
+  s.gt = gatesInf(V, P);
+  if (mode === 'neuron') { s.nca.c = caI; s.nca.tot = caI * (1 + s.nca.kappa); }
+  if (mode === 'muscle') initCa(s, FIBRE[s.fibre].load);
+  calibrate(s);
+}
+
+/* Choose Na+ leak and pump density so that the preset cell sits in a true steady state at P.Vrest:
+   K+ efflux = 2 × pump rate, Na+ influx = 3 × pump rate, Cl- passive. */
+function calibrate(s) {
+  const P = s.P, V = s.V, c = conc(s);
+  const gt = gatesInf(V, P);
+  s.ing.naleak = 0;
+  const io = ionic(s, V, gt, 0);
+  const IK = io.gK * V - io.gKE;                    // outward K current
+  const Ip = IK / 2;                                // pump current needed
+  const INav = io.gNav * (V - io.ENa);
+  const INaNeeded = -3 * Ip;                        // net passive Na current
+  s.ing.naleak = Math.max(0, (INaNeeded - INav) / (V - io.ENa));
+  // pump: find density giving Ip at this V and concentrations
+  const one = Object.assign({}, s, { ing: Object.assign({}, s.ing, { pump: 1 }) });
+  const per = pumpParts(one, V, c).tot;
+  const dens = per > 0 ? Ip / per : 0;
+  s.ing.pump = dens;        // the density that exactly balances the leaks at this resting potential
+  s.calib = { pump: s.ing.pump, naleak: s.ing.naleak };
+  if (s.mode === 'neuron') {
+    // Ca2+ leak balancing PMCA at rest
+    const cR = s.nca.c, gt2 = gatesInf(V, P), ECa = nernst(2, s.o.Ca, cR * 1e-3);
+    const ICav = (s.ing.cav || 0) * gt2.q * gt2.q * gt2.r * (V - ECa);
+    s.caLeakJ = Math.max(0, pmcaJ(s, cR) + ICav * P.S / (2 * F));   // µM/ms background entry
+  }
+}
+
+function initCa(s, loadMM) {
+  const fb = FIBRE[s.fibre], ca = s.ca;
+  ca.c = 0.05; ca.d = 0; ca.i = 0; ca.A = 0; ca.X = 0; ca.Xr = 0;
+  ca.sr = srTotFromLoad(s, loadMM);
+  ca.tn = s.ing.tn ? fb.Btn * K.tnOn * ca.c / (K.tnOn * ca.c + K.tnOff) : 0;
+  const pv = s.ing.pv || 0;
+  if (pv > 0) {   // steady state of Ca/Mg competition
+    const a = PV_ONCA * ca.c / PV_OFFCA, b = PV_ONMG * MG / PV_OFFMG;
+    ca.pvCa = pv * a / (1 + a + b); ca.pvMg = pv * b / (1 + a + b);
+  } else { ca.pvCa = 0; ca.pvMg = 0; }
+  balanceSR(s);
+  s.ing.srload = loadMM;
+}
+function srTotFromLoad(s, loadMM) { return loadMM * 1000 / FIBRE[s.fibre].srFrac; }      // µM per litre of SR
+function srLoadFromTot(s) { return s.ca.sr * FIBRE[s.fibre].srFrac / 1000; }
+function srFree(s) { const fb = FIBRE[s.fibre]; return quadFree(s.ca.sr, fb.Bcsq * (s.ing.csq || 0) / 100, fb.Kcsq); }
+function sercaSites(s) { return FIBRE[s.fibre].Bs * (s.ing.serca || 0) / 100; }
+function serca(s) {                    // transport rate, µM/ms, from Ca2+ bound to both sites of a pump
+  const B = sercaSites(s); if (!atpOn(s) || B <= 0) return 0;
+  const fb = FIBRE[s.fibre], sb = s.ca.sb;
+  const th = Math.min(sb / B, 1); return fb.Vup * (s.ing.serca || 0) / 100 * Math.pow(th, K.sPow);
+}
+function sercaBoundSS(s, c) { const B = sercaSites(s); return B * c / (c + K.sKd); }
+function balanceSR(s) {                         // SR leak that matches SERCA at resting Ca2+
+  s.ca.sb = sercaBoundSS(s, 0.05);
+  const up = serca(s), f = srFree(s);
+  s.ca.kleak = f > 0.05 ? up / (f - 0.05) : 0;
+  s.ca.kleak = Math.max(s.ca.kleak, 2e-6);
+}
+function pmcaJ(s, c) { const K = 0.3, v = (s.ing.pmca || 0) / 1000; return v * c * c / (c * c + K * K); }   // µM/ms
+
+/* ---------- integration ---------- */
+const SYN = { r: 0, d: 0 };
+function synConductance(s) {
+  const P = s.P;
+  if (s.mode === 'neuron') {
+    const gPer = 0.004;                           // mS/cm² per synapse (peak), assumption
+    return (s.ing.syn || 0) * gPer * (s.syn.d - s.syn.r) * s.synNorm;
+  }
+  const gEP = s.P.gEP * (s.ing.nachr || 0) / 100;     // end-plate conductance spread over the fibre patch
+  return gEP * (s.syn.d - s.syn.r) * s.synNorm;
+}
+
+function stepFast(s, dt) {
+  const P = s.P, I = s.ing, V0 = s.V;
+  // pending stimuli
+  const q = s.stim.queue;
+  while (q.length && q[0].t <= s.t) {
+    const ev = q.shift();
+    if (ev.kind === 'nerve') { s.syn.r += 1; s.syn.d += 1; s.events.push({ t: s.t, type: 'release' }); }
+    else if (ev.kind === 'inj') { s.stim.inj.push({ t0: s.t, t1: s.t + ev.dur, amp: ev.amp }); s.events.push({ t: s.t, type: 'inj' }); }
+    s.acc.mark = true;
+  }
+  let Iinj = 0;
+  if (s.stim.inj.length) {
+    s.stim.inj = s.stim.inj.filter(p => p.t1 > s.t);
+    for (const p of s.stim.inj) Iinj += p.amp;
+  }
+  // synaptic conductance decay
+  const [tr, td0] = P.synTau, td = (s.mode === 'muscle' && !(I.ache > 0)) ? P.synTauNoAChE : td0;
+  s.synNorm = synNorm(tr, td);
+  s.syn.r *= Math.exp(-dt / tr); s.syn.d *= Math.exp(-dt / td);
+  const gSyn = synConductance(s);
+  // gates (Rush–Larsen)
+  const a = tm(V0, P.VTna), ah = tm(V0, P.VTna + P.dVh), b = tm(V0, P.VTk), gt = s.gt;
+  const rl = (x, al, be) => { const sum = al + be, inf = al / sum; return inf + (x - inf) * Math.exp(-dt * sum); };
+  gt.m = rl(gt.m, a.am, a.bm); gt.h = rl(gt.h, ah.ah * P.phiH, ah.bh * P.phiH); gt.n = rl(gt.n, b.an * P.phiK, b.bn * P.phiK);
+  const qinf = 1 / (1 + Math.exp(-(V0 + 20) / 9)); gt.q = qinf + (gt.q - qinf) * Math.exp(-dt / 0.18);
+  const rinf = 1 / (1 + Math.exp((V0 + 30) / 7)); gt.r = rinf + (gt.r - rinf) * Math.exp(-dt / 40);
+  // voltage, implicit in the ohmic terms
+  const c = conc(s);
+  const io = ionic(s, V0, gt, gSyn);
+  const pp = pumpParts(s, V0, c);
+  const Cm = 1;
+  let V;
+  if (io.G > 1e-12) V = (Cm * V0 / dt + io.GE - pp.tot + Iinj) / (Cm / dt + io.G);
+  else V = V0 + dt * (-pp.tot + Iinj) / Cm;
+  if (!isFinite(V)) V = V0;
+  s.V = clamp(V, -300, 300);
+  V = s.V;
+  // ionic currents at the new voltage
+  const INa = io.gNa * (V - io.ENa) + 3 * pp.tot;
+  const IK = (io.gK * V - io.gKE) - 2 * pp.tot;
+  const ICl = io.gCl * (V - io.ECl);
+  const ICa = io.gCa * (V - io.ECa);
+  const k = P.S / F * dt / 1000;                    // mM per (µA/cm² · step) per litre of cell water at w = 1
+  s.n.Na -= INa * k; s.n.K -= IK * k; s.n.Cl += ICl * k;
+  s.n.Na = Math.max(s.n.Na, 0); s.n.K = Math.max(s.n.K, 0); s.n.Cl = Math.max(s.n.Cl, 0);
+  // passive (non-pump) Na entry and K exit, for per-AP accounting
+  const naPassive = -(io.gNa * (V - io.ENa));
+  s.acc.naIn += naPassive * k * 1000;                // µM
+  s.acc.naNav += -(io.gNav * (V - io.ENa)) * k * 1000;
+  s.acc.atpPump += pp.tot * k * 1000;                // µM of ATP (one per cycle, one net charge per cycle)
+  // T-tubular K+
+  if (hasT(s)) {
+    const IKT = io.gKT * V - io.gKT * io.EKt - 2 * pp.T;   // outward K through the T membrane
+    const kT = P.S / (F * P.vT) * dt / 1000;
+    s.KT += IKT * kT - (s.KT - s.o.K) * dt / P.tauT;
+    s.KT = Math.max(s.KT, 0.01);
+  } else s.KT = s.o.K;
+  // water follows solutes: osmotic equilibrium
+  const oo = osmOut(s);
+  if (oo > 1) s.w = clamp((s.n.Na + s.n.K + s.n.Cl + s.n.A / Math.abs(ZA) + s.n.U) / oo, 0.2, 3);
+  // calcium
+  if (s.mode === 'neuron') neuronCa(s, ICa, dt); else muscleCa(s, dt);
+  s.t += dt;
+  s.last = { io, pp, INa, IK, ICl, ICa, gSyn, Iinj };
+}
+
+function neuronCa(s, ICa, dt) {
+  const P = s.P, n = s.nca;
+  n.tot += (-ICa * P.S / (2 * F) + (s.caLeakJ || 0)) * dt;   // µM total (µA/cm² × cm⁻¹ / (C/mol) = mM/s = µM/ms)
+  const J = pmcaJ(s, n.c);
+  n.tot -= J * dt;
+  n.tot = Math.max(n.tot, 0);
+  n.c = n.tot / (1 + n.kappa);
+  s.acc.atpPmca += J * dt;
+}
+
+function muscleCa(s, dt) {
+  const I = s.ing, fb = FIBRE[s.fibre], ca = s.ca, V = s.V;
+  const atp = atpOn(s);
+  // DHPR voltage sensor in the T-tubule wall
+  const coupled = I.ttub > 0 && I.dhpr > 0;
+  const dinf = coupled ? 1 / (1 + Math.exp(-(V - K.dV) / K.dk)) : 0;
+  ca.d = dinf + (ca.d - dinf) * Math.exp(-dt / K.tauD);
+  // Ca2+-dependent inactivation of release, slow recovery
+  const c2 = ca.c * ca.c;
+  ca.i += dt * (K.ki * c2 / (c2 + K.kiK * K.kiK) * (1 - ca.i) - ca.i / K.tauRec);
+  ca.i = clamp(ca.i, 0, 1);
+  const free = srFree(s);
+  const Jrel = fb.krel * (I.ryr || 0) / 100 * ca.d * (1 - ca.i) * Math.max(free - ca.c, 0);
+  const Jup = serca(s);
+  const Jleak = ca.kleak * (free - ca.c);
+  const Bs = sercaSites(s);
+  const dSb = Bs > 0 ? K.sOn * ca.c * (Bs - ca.sb) - K.sOn * K.sKd * ca.sb - Jup : -ca.sb;
+  // troponin
+  let dTn = 0;
+  if (I.tn > 0) dTn = K.tnOn * ca.c * (fb.Btn - ca.tn) - K.tnOff * ca.tn; else dTn = -ca.tn / 1;
+  // parvalbumin (Ca2+ and Mg2+ compete)
+  const pv = I.pv || 0;
+  let dPvCa = 0, dPvMg = 0;
+  if (pv > 0) {
+    const pvFree = Math.max(pv - ca.pvCa - ca.pvMg, 0);
+    dPvCa = PV_ONCA * ca.c * pvFree - PV_OFFCA * ca.pvCa;
+    dPvMg = PV_ONMG * MG * pvFree - PV_OFFMG * ca.pvMg;
+  } else { dPvCa = -ca.pvCa; dPvMg = -ca.pvMg; }
+  // myoplasmic Ca2+ in fast equilibrium with ATP
+  const totFast = ca.c + BATP * ca.c / (ca.c + KATP);
+  const newTot = totFast + dt * (Jrel + Jleak - dTn - dPvCa - dSb - Jup);
+  ca.tn += dt * dTn; ca.pvCa += dt * dPvCa; ca.pvMg += dt * dPvMg; ca.sb = Math.max(ca.sb + dt * dSb, 0);
+  ca.tn = Math.max(ca.tn, 0); ca.pvCa = Math.max(ca.pvCa, 0); ca.pvMg = Math.max(ca.pvMg, 0);
+  ca.c = Math.max(quadFree(Math.max(newTot, 0), BATP, KATP), 1e-5);
+  const rSR = fb.srFrac / 0.75;
+  ca.sr = Math.max(ca.sr + dt * (Jup - Jrel - Jleak) / rSR, 0);
+  // thin filament and cross-bridges
+  const theta = I.tn > 0 ? ca.tn / fb.Btn : 1;
+  const Ainf = I.tn > 0 ? Math.pow(theta, K.nA) / (Math.pow(theta, K.nA) + Math.pow(K.theta50, K.nA)) : 1;
+  ca.A += (Ainf - ca.A) * (1 - Math.exp(-dt / 3));
+  let atpMyo = 0;
+  if (I.myo > 0) {
+    if (atp) {
+      ca.X += dt * (fb.f * ca.A * (1 - ca.X - ca.Xr) - fb.g * ca.X);
+      ca.Xr += dt * (-0.1 * ca.Xr);
+      atpMyo = fb.g * ca.X * HEADS;
+    } else {               // rigor: no detachment, new rigor bonds form slowly
+      ca.Xr += dt * 0.004 * (1 - ca.X - ca.Xr);
+    }
+  } else { ca.X *= Math.exp(-dt / 5); ca.Xr *= Math.exp(-dt / 5); }
+  ca.X = clamp(ca.X, 0, 1); ca.Xr = clamp(ca.Xr, 0, 1);
+  // series elasticity (tendon, Z-discs, cross-bridge compliance) between the cross-bridges and the force sensor
+  const Xn = ca.X + 0.25 * ca.Xr;
+  ca.F = K.tauSE > 0 ? ca.F + (Xn - ca.F) * (1 - Math.exp(-dt / K.tauSE)) : Xn;
+  s.acc.atpSerca += Jup / 2 * dt; s.acc.atpMyo += atpMyo * dt;
+  s.acc.caRel += Jrel * dt; s.acc.caUp += Jup * dt;
+  s.flux = { Jrel, Jup, Jleak, free };
+}
+function force(s) {
+  if (s.mode !== 'muscle') return 0;
+  const fb = FIBRE[s.fibre];
+  return s.ca.F / fb.xTet;
+}
+
+/* Slow time scale: voltage and gates at quasi-steady state, ion concentrations evolve (dt in ms). */
+function solveV(s) {
+  const f = V => totalI(s, V, true);
+  const lo = -250, hi = 150, step = 2;
+  let best = null, prevV = lo, prevI = f(lo);
+  for (let V = lo + step; V <= hi; V += step) {
+    const Iv = f(V);
+    if (prevI < 0 && Iv >= 0) {                     // stable root (current turns outward as V rises)
+      let a = prevV, b = V, fa = prevI;
+      for (let it = 0; it < 30; it++) { const m = (a + b) / 2, fm = f(m); if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; }
+      const r = (a + b) / 2;
+      if (best === null || Math.abs(r - s.V) < Math.abs(best - s.V)) best = r;
+    }
+    prevV = V; prevI = Iv;
+  }
+  return best;
+}
+function stepSlow(s, dt) {
+  const P = s.P;
+  const Vss = solveV(s);
+  if (Vss === null) {
+    const c = conc(s), Ip = pumpParts(s, s.V, c).tot;
+    const G = ionic(s, s.V, gatesInf(s.V, P), 0).G;
+    if (G < 1e-12 && Ip === 0) { /* capacitor holds its charge */ }
+    else s.V = clamp(s.V - dt * Ip, -300, 300);
+  } else s.V = Vss;
+  const V = s.V, gt = gatesInf(V, P);
+  s.gt = gt; s.syn.r = 0; s.syn.d = 0; s.KT = s.o.K;
+  const c = conc(s), io = ionic(s, V, gt, 0), pp = pumpParts(s, V, c);
+  const INa = io.gNa * (V - io.ENa) + 3 * pp.tot, IK = (io.gK * V - io.gKE) - 2 * pp.tot, ICl = io.gCl * (V - io.ECl);
+  const k = P.S / F * dt / 1000;
+  s.n.Na = Math.max(s.n.Na - INa * k, 0); s.n.K = Math.max(s.n.K - IK * k, 0); s.n.Cl = Math.max(s.n.Cl + ICl * k, 0);
+  s.acc.atpPump += pp.tot * k * 1000;
+  const oo = osmOut(s);
+  if (oo > 1) s.w = clamp((s.n.Na + s.n.K + s.n.Cl + s.n.A / Math.abs(ZA) + s.n.U) / oo, 0.2, 3);
+  if (s.mode === 'muscle') {     // Ca2+ system relaxes to rest; SR content is kept
+    const ca = s.ca; ca.d = 0; ca.i = 0; ca.c = 0.05; ca.A = 0; ca.X = 0;
+    if (!atpOn(s)) ca.Xr = Math.min(1, ca.Xr + dt * 0.004 * (1 - ca.Xr));
+    ca.F = 0.25 * ca.Xr;
+    ca.tn = s.ing.tn ? FIBRE[s.fibre].Btn * K.tnOn * 0.05 / (K.tnOn * 0.05 + K.tnOff) : 0;
+    s.ca.sb = sercaBoundSS(s, 0.05); s.acc.atpSerca += serca(s) / 2 * dt;
+  } else {
+    const n = s.nca, J = pmcaJ(s, n.c);
+    s.acc.atpPmca += J * dt;
+  }
+  s.t += dt;
+  s.last = { io, pp, INa, IK, ICl, ICa: 0, gSyn: 0, Iinj: 0 };
+}
+
+/* ---------- read-outs ---------- */
+function readout(s) {
+  const c = conc(s), o = s.o, P = s.P;
+  const io = s.last ? s.last.io : ionic(s, s.V, s.gt, 0);
+  const pp = s.last ? s.last.pp : pumpParts(s, s.V, c);
+  const k = P.S / F;                                 // (µA/cm²) → mM/s per litre of cell water
+  const naLeak = -(io.gNa * (s.V - io.ENa)) * k * 1000;   // µM/s into the cell
+  const kLeak = (io.gK * s.V - io.gKE) * k * 1000;          // µM/s out of the cell
+  const pumpRate = pp.tot * k * 1000;                        // cycles: µM/s (= ATP µM/s)
+  const atp = { pump: pumpRate, serca: 0, myo: 0, pmca: 0 };
+  if (s.mode === 'muscle') {
+    atp.serca = serca(s) / 2 * 1000;
+    const fb = FIBRE[s.fibre];
+    atp.myo = s.ing.myo && atpOn(s) ? fb.g * s.ca.X * HEADS * 1000 : 0;
+  } else atp.pmca = pmcaJ(s, s.nca.c) * 1000;
+  return {
+    c, o, V: s.V, E: { Na: io.ENa, K: io.EKo, Cl: io.ECl, Ca: io.ECa, KT: io.EKt },
+    gRest: io.G, naLeak, kLeak, pumpRate, atp,
+    chargeIn: chargeIn(s), chargeOut: chargeOut(s), osmIn: osmIn(s), osmOut: osmOut(s), w: s.w,
+    force: force(s), caC: s.mode === 'muscle' ? s.ca.c : s.nca.c, srFree: s.mode === 'muscle' ? srFree(s) : 0,
+    srLoad: s.mode === 'muscle' ? srLoadFromTot(s) : 0, KT: s.KT
+  };
+}
+
+/* ---------- stimulation ---------- */
+function stimulate(s, kind, opts) {
+  const n = opts.n || 1, f = opts.hz || 1, t0 = s.t + 0.05;
+  for (let j = 0; j < n; j++) {
+    const t = t0 + j * 1000 / f;
+    if (kind === 'nerve') s.stim.queue.push({ t: t + s.P.synDelay, kind: 'nerve' });
+    else s.stim.queue.push({ t, kind: 'inj', amp: opts.amp, dur: opts.dur });
+  }
+  s.stim.queue.sort((a, b) => a.t - b.t);
+}
+
+root.APM = { K, F, RTF, ZA, MODES, FIBRE, ING, HEADS, makeState, completeCell, calibrate, stepFast, stepSlow, readout,
+  stimulate, conc, osmIn, osmOut, chargeIn, chargeOut, srFree, srLoadFromTot, srTotFromLoad, initCa, balanceSR,
+  force, nernst, gatesInf, ionic, pumpParts, setOutside, newAcc, solveV, totalI, PUMP_UA_PER };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const M = window.APM;
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const num = (x, d) => isFinite(x) ? Math.abs(x).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+const f = (x, d = 1) => isFinite(x) ? (x < 0 && num(x, d) !== num(0, d) ? '−' : '') + num(x, d) : '—';
+const fs = (x, d = 1) => isFinite(x) ? (x > 0 && num(x, d) !== num(0, d) ? '+' : '') + f(x, d) : '—';
+const MOLEC_PER_UM = 2.52e6;           // molecules per µM in a 20 µm soma (4.19 pL)
+const SOMA_UM2 = 1257;
+
+const SPEEDS = [
+  { label: '1/1000', f: 0.001, win: 6, fast: true, note: 'Slow motion: 1 ms of cell time takes 1 s. Watch single ions move during a spike.' },
+  { label: '1/100', f: 0.01, win: 40, fast: true, note: '1 ms of cell time takes 0.1 s.' },
+  { label: '1/10', f: 0.1, win: 400, fast: true, note: 'A twitch plays over about a second.' },
+  { label: 'Real', f: 1, win: 3000, fast: true, note: 'Real time.' },
+  { label: '1 min/s', f: 60, win: 30 * 60000, fast: false, note: 'Fast-forward, 1 min per s. Voltage and gates sit at steady state while ions run down or recover. Stimulating switches back to a slower clock.' },
+  { label: '1 h/s', f: 3600, win: 12 * 3600000, fast: false, note: 'Fast-forward, 1 h per s.' }
+];
+const DEF_SPEED = { neuron: 1, muscle: 2 };
+const GROUPS = [['ch', 'Channels open at rest'], ['vg', 'Voltage-gated channels'], ['tr', 'Pumps'], ['syn', 'Synapse'], ['ec', 'Excitation–contraction coupling'], ['mf', 'Contraction']];
+const IONS = [
+  { k: 'Na', sym: 'Na⁺', col: '--na', max: 200, step: 1 },
+  { k: 'K', sym: 'K⁺', col: '--k', max: 200, step: 0.5 },
+  { k: 'Cl', sym: 'Cl⁻', col: '--cl', max: 200, step: 1 },
+  { k: 'Ca', sym: 'Ca²⁺', col: '--ca', max: 5, step: 0.05 },
+  { k: 'A', sym: 'A⁻', col: '--an', max: 250, step: 1 },
+  { k: 'U', sym: 'other', col: '--base', max: 150, step: 1 }
+];
+
+let mode = 'neuron', fibre = 'fast', speedIdx = DEF_SPEED.neuron, running = true;
+let S, REF = {}, trace = [], lastSample = -1e9, mon, pending = null, lastCost = null, goalsDone = {}, building = false;
+const P = { list: [], credit: {} };          // particles
+
+function ref(m, fb) { const k = m + fb; if (!REF[k]) REF[k] = M.makeState(m, 'complete', fb).ing; return REF[k]; }
+function newMon() { return { spikes: 0, above: false, tUp: 0, lastWidth: null, peakV: -200, caPeak: 0, fPeak: 0, relaxed: true, fWin: [], steadyMs: 0, prev: null, trainEnd: -1, trainHz: 0 }; }
+
+/* ---------------- cell set-up ---------------- */
+function newCell(preset) {
+  building = preset === 'empty';
+  S = M.makeState(mode, preset, fibre);
+  if (preset === 'empty' && mode === 'muscle') { S.ca.c = 0.05; }
+  trace = []; lastSample = -1e9; mon = newMon(); pending = null; lastCost = null; P.list = []; P.credit = {};
+  $('amp').value = mode === 'neuron' ? 40 : 90; $('ampOut').textContent = $('amp').value + ' µA/cm²';
+  buildIons(); buildIngs(); buildScene(); buildGoals(); updateAll(true);
+}
+function setMode(m) {
+  mode = m; speedIdx = DEF_SPEED[m];
+  segPress('modeSeg', m); $('fibreSeg').hidden = m !== 'muscle';
+  $('fireBtn').textContent = m === 'neuron' ? 'Fire the neuron' : 'Fire the motor neuron';
+  buildSpeed(); buildExperiments();
+  $('heroTitle').textContent = m === 'neuron' ? 'The membrane bench: a neuron' : 'The membrane bench: a skeletal muscle fibre';
+  $('heroCap').textContent = m === 'neuron'
+    ? 'A patch of a neuron’s membrane under a presynaptic terminal. Dots are ions: their density shows concentration, and dots crossing the membrane show net flow right now.'
+    : 'A patch of sarcolemma at the end-plate, with a T-tubule running down to the SR and a half-sarcomere pulling on the force sensor. Dots are ions; dots crossing a membrane show net flow right now.';
+  newCell('complete');
+}
+function segPress(id, v) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === String(v)); }
+
+/* ---------------- controls ---------------- */
+function buildSpeed() {
+  $('speedSeg').innerHTML = SPEEDS.map((s, i) => `<button data-v="${i}" aria-pressed="${i === speedIdx}">${s.label}</button>`).join('');
+  $('speedNote').textContent = SPEEDS[speedIdx].note;
+}
+function setSpeed(i) {
+  const was = SPEEDS[speedIdx].fast; speedIdx = i; segPress('speedSeg', i); $('speedNote').textContent = SPEEDS[i].note;
+  if (was !== SPEEDS[i].fast) { trace = []; lastSample = -1e9; }
+}
+function ionRow(d) {
+  const outV = S.o[d.k], inFixed = d.k === 'Ca' && mode === 'muscle';
+  const inMax = d.k === 'Ca' ? 2000 : d.max, inStep = d.k === 'Ca' ? 10 : d.step;
+  const inLab = d.k === 'Ca' ? 'in, nM' : 'in';
+  const outLab = d.k === 'A' ? 'out (HCO₃⁻ etc.)' : d.k === 'U' ? 'out, mOsm' : 'out';
+  return `<div class="ion"><span class="sym" style="color:var(${d.col})">${d.sym}</span>
+    <label><span>${outLab}<output id="io-${d.k}"></output></span><input type="range" id="ro-${d.k}" min="0" max="${d.max}" step="${d.step}" value="${outV}" aria-label="${d.sym} outside"></label>
+    ${inFixed ? `<span class="fixed">inside: set by the SR and its pumps</span>` : `<label><span>${inLab}<output id="ii-${d.k}"></output></span><input type="range" id="ri-${d.k}" min="0" max="${inMax}" step="${inStep}" aria-label="${d.sym} inside"></label>`}</div>`;
+}
+function buildIons() {
+  $('ionHost').innerHTML = IONS.map(ionRow).join('') + `<p class="note">A⁻: proteins and organic phosphates (inside), bicarbonate and other anions (outside). “other”: uncharged solutes such as glucose and amino acids.</p>`;
+  for (const d of IONS) {
+    $('ro-' + d.k).addEventListener('input', e => { const v = +e.target.value; S.o[d.k] = v; if (d.k === 'K') S.KT = v; mon.steadyMs = 0; });
+    const ri = $('ri-' + d.k);
+    if (ri) ri.addEventListener('input', e => {
+      const v = +e.target.value;
+      if (d.k === 'Ca') { S.nca.c = v / 1000; S.nca.tot = S.nca.c * (1 + S.nca.kappa); }
+      else S.n[d.k] = v * S.w;
+      mon.steadyMs = 0;
+    });
+  }
+}
+function inVal(k) { if (k === 'Ca') return mode === 'neuron' ? S.nca.c * 1000 : S.ca.c * 1000; return S.n[k] / S.w; }
+
+function ingVal(d) { if (d.k === 'pv') return 1500; const r = ref(mode, fibre)[d.k]; return d.typ !== null && d.typ !== undefined ? (d.typ || r || 0) : r; }
+function buildIngs() {
+  const list = M.ING[mode];
+  $('ingHost').innerHTML = GROUPS.map(([g, title]) => {
+    const items = list.filter(d => d.grp === g); if (!items.length) return '';
+    return `<section class="grp"><h2>${title}</h2>${items.map(d => `
+      <div class="ing" id="g-${d.k}"><div class="hd"><input type="checkbox" id="c-${d.k}"><label class="nm" for="c-${d.k}">${d.name}<small>${d.sub}</small></label>${d.bool ? '' : `<output id="o-${d.k}"></output>`}</div>
+      ${d.bool ? '' : `<input type="range" id="r-${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${d.name}"><div class="cnt" id="n-${d.k}"></div>`}</div>`).join('')}</section>`;
+  }).join('');
+  for (const d of list) {
+    $('c-' + d.k).addEventListener('change', e => setIng(d, e.target.checked ? (d.bool ? 1 : Math.max(ingVal(d), d.step)) : 0));
+    const r = $('r-' + d.k); if (r) r.addEventListener('input', e => setIng(d, +e.target.value));
+  }
+}
+function setIng(d, v) {
+  const was = S.ing[d.k]; S.ing[d.k] = v; mon.steadyMs = 0;
+  if (mode === 'muscle') {
+    if (d.k === 'srload') { S.ca.sr = M.srTotFromLoad(S, v); M.balanceSR(S); }
+    if (d.k === 'serca' || d.k === 'csq') { const load = M.srLoadFromTot(S); M.balanceSR(S); S.ca.sr = M.srTotFromLoad(S, load); }
+    if (d.k === 'pv' && v > 0 && !(was > 0)) { const a = 0.125 * S.ca.c / 0.0015, b = 3.3e-5 * 1000 / 0.012; S.ca.pvCa = v * a / (1 + a + b); S.ca.pvMg = v * b / (1 + a + b); }
+    if (d.k === 'pv') { const tot = S.ca.pvCa + S.ca.pvMg; if (tot > v && tot > 0) { S.ca.pvCa *= v / tot; S.ca.pvMg *= v / tot; } }
+    if (d.k === 'ttub' && !v) S.KT = S.o.K;
+  }
+  if ((d.k === 'pump' || d.k === 'naleak') && SPEEDS[speedIdx].fast === false) mon.steadyMs = 0;
+  syncIngs();
+  if (['ttub', 'dhpr', 'ryr', 'serca', 'csq', 'tn', 'myo', 'atp', 'ache'].includes(d.k) || (!was) !== (!v)) buildScene();
+}
+function countText(d, v) {
+  if (d.bool) return '';
+  if (d.pS) { const per = v * 10 / d.pS; return per >= 0.995 ? `≈ ${per < 10 ? f(per, 1) : f(per, 0)} per µm²${mode === 'neuron' ? ' · ' + f(per * SOMA_UM2, 0) + ' on this soma' : ''}` : v > 0 ? `≈ 1 per ${f(1 / per, 0)} µm²${mode === 'neuron' ? ' · ' + f(per * SOMA_UM2, 0) + ' on this soma' : ''}` : 'none'; }
+  if (d.k === 'pump') return v > 0 ? `max ${f(v * M.PUMP_UA_PER, 2)} µA/cm² at 100 cycles/s${mode === 'neuron' ? ' · ' + f(v * SOMA_UM2 / 1e6, 1) + ' million on this soma' : ''}` : 'none';
+  if (d.k === 'srload') return v > 0 ? `${f(v / FIBRE().max * 100, 0)}% of the maximum this fibre type can hold` : 'empty';
+  if (d.k === 'pv') return v > 0 ? 'mouse fast fibres hold about 1–1.5 mM sites' : 'none, as in human muscle';
+  return '';
+}
+function FIBRE() { return M.FIBRE[fibre]; }
+function fmtIng(d, v) {
+  if (d.unit === 'mS/cm²') return v === 0 ? '0' : v < 0.1 ? f(v, 3) : v < 1 ? f(v, 2) : f(v, v < 10 ? 1 : 0);
+  if (d.k === 'pump') return f(v, 0);
+  if (d.k === 'srload') return f(v, 2) + ' mM';
+  if (d.unit === '% of normal') return f(v, 0) + '%';
+  if (d.k === 'pv') return f(v, 0) + ' µM';
+  return f(v, 0);
+}
+function syncIngs() {
+  for (const d of M.ING[mode]) {
+    const v = d.k === 'srload' ? M.srLoadFromTot(S) : (S.ing[d.k] || 0);
+    const on = d.k === 'srload' ? v > 0.005 : v > 0;
+    const c = $('c-' + d.k); if (c) c.checked = on;
+    $('g-' + d.k).classList.toggle('off', !on);
+    const r = $('r-' + d.k);
+    if (r && document.activeElement !== r) r.value = v;
+    const o = $('o-' + d.k); if (o) o.textContent = fmtIng(d, v) + (d.unit && !['% of normal', 'on/off', 'mM', 'µM sites'].includes(d.unit) && d.k !== 'srload' && d.k !== 'pv' ? ' ' + (d.k === 'pump' ? '/µm²' : d.unit === 'active synapses' ? '' : d.unit) : '');
+    const n = $('n-' + d.k); if (n) n.textContent = countText(d, v);
+  }
+}
+function syncIons() {
+  for (const d of IONS) {
+    const o = S.o[d.k], ro = $('ro-' + d.k);
+    if (document.activeElement !== ro) ro.value = o;
+    $('io-' + d.k).textContent = f(o, d.k === 'Ca' ? 2 : o < 10 ? 1 : 0);
+    const ri = $('ri-' + d.k);
+    if (ri) { const v = inVal(d.k); if (document.activeElement !== ri) ri.value = v; $('ii-' + d.k).textContent = d.k === 'Ca' ? f(v, 0) : f(v, v < 10 ? 1 : 0); }
+  }
+}
+
+/* ---------------- stimulation ---------------- */
+function ensureFast() { if (!SPEEDS[speedIdx].fast) setSpeed(DEF_SPEED[mode]); running = true; $('pauseBtn').textContent = 'Pause'; }
+function beginCost(kind, n, hz) {
+  const r = M.readout(S);
+  pending = { t0: S.t, acc: Object.assign({}, S.acc), base: { na: r.naLeak / 1000, serca: r.atp.serca / 1000, myo: r.atp.myo / 1000 },
+    win: (n - 1) * 1000 / hz + (mode === 'neuron' ? 15 : 500), n, kind };
+}
+function fire() { ensureFast(); beginCost('nerve', 1, 1); M.stimulate(S, 'nerve', {}); }
+function train() {
+  ensureFast(); const hz = +$('hz').value, n = +$('nPulse').value;
+  beginCost('nerve', n, hz); M.stimulate(S, 'nerve', { n, hz });
+  mon.trainEnd = S.t + n * 1000 / hz; mon.trainHz = hz; mon.fWin = []; mon.trainN = n; mon.trainSpikes0 = mon.spikes;
+}
+function inject() { ensureFast(); beginCost('inj', 1, 1); M.stimulate(S, 'inj', { amp: +$('amp').value, dur: 1 }); }
+function finishCost() {
+  if (!pending || S.t < pending.t0 + pending.win) return;
+  const a = S.acc, b = pending.acc, w = pending.win;
+  const naIn = Math.max(0, a.naIn - b.naIn - pending.base.na * w);
+  const naNav = a.naNav - b.naNav;
+  const caRel = a.caRel - b.caRel;
+  const myo = Math.max(0, a.atpMyo - b.atpMyo - pending.base.myo * w);
+  lastCost = { n: pending.n, naIn, naNav, pumpATP: naIn / 3, caRel, sercaATP: caRel / 2, myoATP: myo, spikes: mon.spikes - (pending.spikes0 || 0) };
+  pending = null;
+}
+
+/* ---------------- scene ---------------- */
+const MT = 196, MB = 232, H = 560, W = 1000;
+const SLOTS = {
+  neuron: { kleak: 340, naleak: 400, cl: 460, nav: 520, kv: 580, cav: 640, pump: 715, pmca: 790 },
+  muscle: { kir: 330, naleak: 380, cl: 430, nav: 480, kv: 530, pump: 690 }
+};
+const SHORT = { kleak: 'K⁺ leak', kir: 'Kir2.1', naleak: 'Na⁺ leak', cl: mode => mode === 'muscle' ? 'ClC-1' : 'Cl⁻', nav: mode => mode === 'muscle' ? 'Nav1.4' : 'Nav', kv: 'Kv', cav: 'Cav', pump: 'Na⁺/K⁺ pump', pmca: 'PMCA' };
+const ION_OF = { kleak: '--k', kir: '--k', naleak: '--na', cl: '--cl', nav: '--na', kv: '--k', cav: '--ca', pump: '--na', pmca: '--ca' };
+const RX = [110, 150, 190, 230, 270];          // receptor cluster under the terminal
+const TT = { x0: 562, x1: 598, y1: 452 };       // T-tubule
+const SRL = { x0: 452, x1: 556 }, SRR = { x0: 604, x1: 708 }, SRY = [282, 446];
+let dyn = {};
+
+function chanGlyph(k, x, present, label, col, row) {
+  const ly = MB + 22 + (row % 2) * 15;
+  const cls = present ? 'prot' : 'absent';
+  if (k === 'pump' || k === 'pmca') {
+    return `<g id="ch-${k}"><rect class="${cls}" x="${x - 20}" y="${MT - 8}" width="40" height="${MB - MT + 16}" rx="10" ${present ? `style="fill:var(--prot)"` : ''}/>
+      ${present ? `<text x="${x}" y="${(MT + MB) / 2 + 4}" text-anchor="middle" style="fill:var(--panel);font-size:10.5px;font-weight:600">ATP</text>` : ''}
+      <text x="${x}" y="${ly}" text-anchor="middle" style="font-size:11.5px;${present ? 'fill:var(--ink)' : ''}">${label}</text></g>`;
+  }
+  return `<g id="ch-${k}"><rect class="${cls}" x="${x - 14}" y="${MT - 4}" width="11" height="${MB - MT + 8}" rx="4" ${present ? `style="fill:var(${col})"` : ''}/>
+    <rect class="${cls}" x="${x + 3}" y="${MT - 4}" width="11" height="${MB - MT + 8}" rx="4" ${present ? `style="fill:var(${col})"` : ''}/>
+    ${present ? `<rect id="pore-${k}" x="${x - 3}" y="${MT - 4}" width="6" height="${MB - MT + 8}" style="fill:var(--ecf)"/>` : ''}
+    <text x="${x}" y="${ly}" text-anchor="middle" style="font-size:11.5px;${present ? 'fill:var(--ink)' : ''}">${label}</text></g>`;
+}
+function buildScene() {
+  const ing = S.ing, mus = mode === 'muscle';
+  let g = `<defs><pattern id="lip" width="9" height="${MB - MT}" patternUnits="userSpaceOnUse">
+      <line x1="3" y1="6" x2="3" y2="${MB - MT - 6}" style="stroke:var(--tail);stroke-width:1.6"/><line x1="6" y1="6" x2="6" y2="${MB - MT - 6}" style="stroke:var(--tail);stroke-width:1.6"/>
+      <circle cx="4.5" cy="3.5" r="3.4" style="fill:var(--lipid)"/><circle cx="4.5" cy="${MB - MT - 3.5}" r="3.4" style="fill:var(--lipid)"/></pattern>
+    <pattern id="lipv" width="${TT.x1 - TT.x0}" height="9" patternUnits="userSpaceOnUse"></pattern></defs>`;
+  g += `<rect class="ecf" x="0" y="0" width="${W}" height="${MT}"/><rect class="icf" x="0" y="${MB}" width="${W}" height="${H - MB}"/>`;
+  // membrane (with a gap where the T-tubule opens)
+  if (mus && ing.ttub) {
+    g += `<rect x="0" y="${MT}" width="${TT.x0}" height="${MB - MT}" fill="url(#lip)"/><rect x="${TT.x1}" y="${MT}" width="${W - TT.x1}" height="${MB - MT}" fill="url(#lip)"/>`;
+    g += `<rect class="ecf" x="${TT.x0 + 6}" y="${MT}" width="${TT.x1 - TT.x0 - 12}" height="${TT.y1 - MT}"/>`;
+    g += `<rect x="${TT.x0}" y="${MB - 2}" width="7" height="${TT.y1 - MB + 2}" style="fill:var(--lipid)"/><rect x="${TT.x1 - 7}" y="${MB - 2}" width="7" height="${TT.y1 - MB + 2}" style="fill:var(--lipid)"/>`;
+    g += `<rect x="${TT.x0}" y="${TT.y1 - 6}" width="${TT.x1 - TT.x0}" height="7" rx="3" style="fill:var(--lipid)"/>`;
+    g += `<text class="zone" x="${(TT.x0 + TT.x1) / 2}" y="${TT.y1 + 16}" text-anchor="middle">T-tubule</text>`;
+  } else g += `<rect x="0" y="${MT}" width="${W}" height="${MB - MT}" fill="url(#lip)"/>`;
+  g += `<text class="zone" x="16" y="${MT - 10}">Extracellular fluid</text><text class="zone" x="16" y="${MB + 46}">${mus ? 'Myoplasm' : 'Cytoplasm'}</text>`;
+  if (!mus) g += `<ellipse cx="560" cy="650" rx="250" ry="190" style="fill:none;stroke:var(--rule);stroke-width:2;stroke-dasharray:6 6"/><text x="560" y="520" text-anchor="middle" style="font-size:12px">nucleus</text>
+     <text x="300" y="${H - 16}" style="font-size:12px">The drawing shows a small patch; the soma is 20 µm across.</text>`;
+  // presynaptic terminal
+  g += `<rect class="term" x="152" y="-10" width="38" height="90"/><rect class="term" x="70" y="62" width="220" height="100" rx="34"/>
+    <rect x="153" y="58" width="36" height="12" style="fill:var(--panel)"/>
+    <text class="lbl" x="88" y="90">${mus ? 'Motor neuron' : 'Presynaptic neuron'}</text>
+    ${[[100, 120], [128, 135], [158, 118], [188, 138], [218, 124], [246, 136], [140, 150], [205, 152], [116, 104], [236, 104]].map(([x, y]) => `<circle class="ves" cx="${x}" cy="${y}" r="7"/>`).join('')}
+    <text x="300" y="148" style="font-size:12px">${mus ? 'ACh' : 'glutamate'} released into the cleft</text>`;
+  const synK = mus ? 'nachr' : 'syn', synOn = (ing[synK] || 0) > 0;
+  RX.forEach((x, i) => { g += `<g><rect class="${synOn ? 'prot' : 'absent'}" x="${x - 12}" y="${MT - 10}" width="10" height="${MB - MT + 14}" rx="4" ${synOn ? 'style="fill:var(--myosin)"' : ''}/><rect class="${synOn ? 'prot' : 'absent'}" x="${x + 2}" y="${MT - 10}" width="10" height="${MB - MT + 14}" rx="4" ${synOn ? 'style="fill:var(--myosin)"' : ''}/><rect id="rp-${i}" x="${x - 2}" y="${MT - 10}" width="4" height="${MB - MT + 14}" style="fill:${synOn ? 'var(--ecf)' : 'none'}"/></g>`; });
+  g += `<text x="190" y="${MB + 24}" text-anchor="middle" style="font-size:11.5px;${synOn ? 'fill:var(--ink)' : ''}">${mus ? 'ACh receptors (end-plate)' : 'AMPA receptors'}</text>`;
+  if (mus && ing.ache) g += [100, 140, 180, 220, 260].map(x => `<path d="M${x} 176 l6 6 l-6 6 l-6 -6z" style="fill:var(--base)"/>`).join('') + `<text x="300" y="186" style="font-size:12px">AChE in the cleft</text>`;
+  // channels and pumps
+  let row = 0;
+  for (const d of M.ING[mode]) {
+    const x = SLOTS[mode][d.k]; if (x === undefined) continue;
+    const lab = typeof SHORT[d.k] === 'function' ? SHORT[d.k](mode) : SHORT[d.k];
+    g += chanGlyph(d.k, x, (ing[d.k] || 0) > 0, lab, ION_OF[d.k], row++);
+  }
+  // muscle interior
+  if (mus) {
+    const srOn = true;
+    g += `<path class="srf" d="M${SRL.x0 - 150} 342 h150 v-44 q0 -16 16 -16 h${SRL.x1 - SRL.x0 - 16} v164 h-${SRL.x1 - SRL.x0 - 16} q-16 0 -16 -16 v-48 h-150 z"/>`;
+    g += `<path class="srf" d="M${SRR.x1 + 150} 342 h-150 v-44 q0 -16 -16 -16 h-${SRR.x1 - SRR.x0 - 16} v164 h${SRR.x1 - SRR.x0 - 16} q16 0 16 -16 v-48 h150 z"/>`;
+    g += `<text class="zone" x="${SRL.x0 - 140}" y="334">SR</text><text x="${SRL.x0 + 10}" y="${SRY[0] + 18}" style="font-size:11.5px">terminal cisterna</text>`;
+    if ((ing.csq || 0) > 0) for (const [x0] of [[SRL.x0 + 18], [SRR.x0 + 18]]) for (let j = 0; j < 4; j++) g += `<path d="M${x0} ${318 + j * 34} q10 -8 20 0 t20 0 t20 0" style="fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:3;stroke-linecap:round"/>`;
+    if ((ing.csq || 0) > 0) g += `<text x="${SRR.x0 + 10}" y="${SRY[0] + 18}" style="font-size:11.5px">calsequestrin</text>`;
+    const ys = [312, 352, 392, 432];
+    if (ing.ttub) ys.forEach(y => {
+      g += `<rect class="${(ing.ryr || 0) > 0 ? 'prot' : 'absent'}" x="${SRL.x1 - 2}" y="${y - 9}" width="${TT.x0 - SRL.x1 + 4}" height="18" rx="3"/>`;
+      g += `<rect class="${(ing.ryr || 0) > 0 ? 'prot' : 'absent'}" x="${TT.x1 - 2}" y="${y - 9}" width="${SRR.x0 - TT.x1 + 4}" height="18" rx="3"/>`;
+      if (ing.dhpr) g += `<rect x="${TT.x0 + 1}" y="${y - 6}" width="6" height="12" rx="2" style="fill:var(--accent)" id="dh-${y}a"/><rect x="${TT.x1 - 7}" y="${y - 6}" width="6" height="12" rx="2" style="fill:var(--accent)"/>`;
+    });
+    g += `<text x="${SRR.x1 + 10}" y="304" style="font-size:11.5px">${ing.ttub ? 'RyR1 (grey)' + (ing.dhpr ? ' + DHPR (red)' : '') : 'no T-tubules: RyR1 has no voltage sensor'}</text>`;
+    const sercaOn = (ing.serca || 0) > 0;
+    [[330, 338], [390, 338], [770, 338], [830, 338], [330, 382], [790, 382]].forEach(([x, y], i) => { g += `<rect class="${sercaOn ? 'prot' : 'absent'}" x="${x - 9}" y="${y - 7}" width="18" height="14" rx="5" ${sercaOn ? 'style="fill:var(--t2)"' : ''}/>`; });
+    g += `<text x="300" y="${404 + 16}" style="font-size:11.5px">SERCA</text>`;
+    // half-sarcomere and force sensor
+    const yA = [492, 536], yM = 514;
+    g += `<line x1="70" y1="478" x2="70" y2="552" style="stroke:var(--ink);stroke-width:3"/><line x1="930" y1="478" x2="930" y2="552" id="zR" style="stroke:var(--ink);stroke-width:3"/>`;
+    g += `<g id="thinL">${yA.map(y => `<line x1="70" y1="${y}" x2="430" y2="${y}" style="stroke:var(--actin);stroke-width:4"/>`).join('')}</g>`;
+    g += `<g id="thinR">${yA.map(y => `<line x1="930" y1="${y}" x2="570" y2="${y}" style="stroke:var(--actin);stroke-width:4"/>`).join('')}</g>`;
+    g += `<g id="tnL">${yA.map(y => [110, 170, 230, 290, 350, 410].map(x => `<circle cx="${x}" cy="${y}" r="3.6" class="tn"/>`).join('')).join('')}</g>`;
+    g += `<g id="tnR">${yA.map(y => [890, 830, 770, 710, 650, 590].map(x => `<circle cx="${x}" cy="${y}" r="3.6" class="tn"/>`).join('')).join('')}</g>`;
+    g += `<rect x="290" y="${yM - 5}" width="420" height="10" rx="5" style="fill:var(--myosin)"/>`;
+    let heads = '';
+    for (let x = 300; x <= 700; x += 20) { if (x > 480 && x < 520) continue; const dir = x < 500 ? -1 : 1; for (const sy of [-1, 1]) heads += `<line class="hd" x1="${x}" y1="${yM + sy * 5}" x2="${x + dir * 9}" y2="${yM + sy * 15}" style="stroke:var(--myosin);stroke-width:3;stroke-linecap:round"/>`; }
+    g += `<g id="heads">${heads}</g>`;
+    g += `<text x="76" y="474" style="font-size:11.5px">Z-disc · actin with troponin</text><text x="300" y="474" style="font-size:11.5px">myosin</text>`;
+    g += `<path id="spring" d="" style="fill:none;stroke:var(--ink);stroke-width:1.6"/><circle cx="970" cy="${yM}" r="22" class="meter"/><line id="needle" x1="970" y1="${yM}" x2="970" y2="${yM - 17}" style="stroke:var(--accent);stroke-width:2.4;stroke-linecap:round"/>
+      <text x="970" y="${yM + 38}" text-anchor="middle" class="lbl" style="font-size:12px">Force</text>`;
+  }
+  // voltmeter and electrodes
+  g += `<rect class="meter" x="800" y="10" width="188" height="72" rx="8"/><text x="812" y="30" style="font-size:12px">Voltmeter (in − out)</text>
+    <text id="vmText" class="mono" x="976" y="66" text-anchor="end" style="font-size:28px;fill:var(--ink)">—</text>
+    <path class="wire" d="M826 82 L826 126"/><circle cx="826" cy="132" r="6" style="fill:var(--base)"/>
+    <text id="voText" x="840" y="137" style="font-size:12px">outside: 0 mV (reference)</text>
+    <path class="glass" d="M946 82 L946 150 L912 ${mus ? 262 : 300} L908 ${mus ? 262 : 300} L934 150 L934 82"/><path class="wire" d="M940 82 L940 150 L911 ${mus ? 258 : 296}"/>
+    <text id="viText" x="${mus ? 790 : 760}" y="${mus ? 256 : 320}" style="font-size:12px;fill:var(--ink)">inside</text>`;
+  $('scene').innerHTML = g;
+  dyn = { vm: $('vmText'), vi: $('viText'), needle: $('needle'), spring: $('spring'), thinL: $('thinL'), thinR: $('thinR'), heads: document.querySelectorAll('#heads .hd'), tn: document.querySelectorAll('.tn'), pores: {} };
+  for (const k of Object.keys(SLOTS[mode])) dyn.pores[k] = $('pore-' + k);
+  dyn.rp = RX.map((_, i) => $('rp-' + i));
+  legend();
+}
+function legend() {
+  const items = [['--na', 'Na⁺'], ['--k', 'K⁺'], ['--cl', 'Cl⁻'], ['--ca', 'Ca²⁺'], ['--an', 'A⁻ (large)']];
+  $('heroLegend').innerHTML = items.map(([c, t]) => `<span><i class="dot" style="background:var(${c})"></i>${t}</span>`).join('') +
+    `<span>One dot ≈ 5 mM for Na⁺, K⁺, Cl⁻ and A⁻. Ca²⁺ is drawn far denser: ×25 outside, ×${mode === 'muscle' ? '20 000' : '50 000'} in the ${mode === 'muscle' ? 'myoplasm, ×100 in the SR' : 'cytoplasm'}.</span>`;
+}
+
+/* ---------------- particles ---------------- */
+const ctx = $('ions').getContext('2d');
+let cssCol = {}, scale = 1;
+function readColours() { const cs = getComputedStyle(document.documentElement); for (const k of ['--na', '--k', '--cl', '--ca', '--an', '--ink', '--accent', '--base']) cssCol[k] = cs.getPropertyValue(k).trim(); }
+function sizeCanvas() {
+  const cv = $('ions'), r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); scale = r.width / W;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+function inBox(x, y, b) { return x > b[0] && x < b[2] && y > b[1] && y < b[3]; }
+function region(name) {
+  const mus = mode === 'muscle';
+  if (name === 'out') return { box: [6, 6, 994, MT - 4], ex: [[60, 0, 300, 166], [796, 6, 992, 86]] };
+  if (name === 'tl') return { box: [TT.x0 + 9, MB + 2, TT.x1 - 9, TT.y1 - 8], ex: [] };
+  if (name === 'sr') return { box: [SRL.x0 + 4, SRY[0] + 4, SRR.x1 - 4, SRY[1] - 4], ex: [[SRL.x1 - 2, 0, SRR.x0 + 2, 999]] };
+  return { box: [6, MB + 4, 994, H - 6], ex: mus ? [[SRL.x0 - 152, SRY[0] - 4, SRR.x1 + 152, SRY[1] + 4], [TT.x0 - 2, 0, TT.x1 + 2, TT.y1 + 4], [60, 470, 1000, 560]] : [] };
+}
+function rndIn(name) {
+  const r = region(name);
+  for (let i = 0; i < 40; i++) {
+    const x = r.box[0] + Math.random() * (r.box[2] - r.box[0]), y = r.box[1] + Math.random() * (r.box[3] - r.box[1]);
+    if (name === 'sr' && !(inBox(x, y, [SRL.x0, SRY[0], SRL.x1, SRY[1]]) || inBox(x, y, [SRR.x0, SRY[0], SRR.x1, SRY[1]]) || inBox(x, y, [SRL.x0 - 150, 344, SRR.x1 + 150, 380]))) continue;
+    if (!r.ex.some(b => inBox(x, y, b))) return [x, y];
+  }
+  return [r.box[0] + 5, r.box[1] + 5];
+}
+function targetCounts() {
+  const c = M.conc(S), o = S.o, mus = mode === 'muscle';
+  const t = {
+    out: { Na: o.Na / 5, K: o.K / 5, Cl: o.Cl / 5, A: o.A / 5, Ca: o.Ca * 5 },
+    in: { Na: c.Na / 5, K: c.K / 5, Cl: c.Cl / 5, A: c.A / 5, Ca: mus ? S.ca.c * 4 : S.nca.c * 10 }
+  };
+  if (mus && S.ing.ttub) t.tl = { K: S.KT / 1.5, Na: o.Na / 40 };
+  if (mus) t.sr = { Ca: M.srFree(S) / 50 };
+  return t;
+}
+function syncBackground() {
+  const t = targetCounts();
+  for (const reg of Object.keys(t)) for (const ion of Object.keys(t[reg])) {
+    const want = clamp(Math.round(t[reg][ion]), 0, 60);
+    const have = P.list.filter(p => p.bg && p.reg === reg && p.ion === ion);
+    if (have.length < want) for (let i = have.length; i < want; i++) { const [x, y] = rndIn(reg); P.list.push({ bg: true, reg, ion, x, y }); }
+    else if (have.length > want) { let drop = have.length - want; P.list = P.list.filter(p => !(drop > 0 && p.bg && p.reg === reg && p.ion === ion && drop--)); }
+  }
+  // drop background dots that sit in regions which no longer exist
+  const keep = new Set(Object.keys(t)); P.list = P.list.filter(p => !p.bg || keep.has(p.reg));
+}
+function spawn(key, ion, x, y0, y1, rate, dtR, spread = 10) {
+  P.credit[key] = (P.credit[key] || 0) + rate * dtR;
+  while (P.credit[key] >= 1) {
+    P.credit[key] -= 1;
+    P.list.push({ ion, x: x + (Math.random() - .5) * 4, y: y0, x1: x + (Math.random() - .5) * spread * 2, y1, t: 0, life: 0.9 });
+    if (P.list.length > 900) break;
+  }
+}
+const rateOf = (I, k = 0.3) => Math.min(28, 9 * Math.log10(1 + Math.abs(I) / k));
+function fluxParticles(dtR) {
+  if (!S.last) return;
+  const io = S.last.io, V = S.V, mus = mode === 'muscle', pp = S.last.pp;
+  const cur = {
+    kleak: mus ? 0 : (S.ing.kleak || 0) * (V - io.EKo), kir: mus ? io.gKb * (V - io.EKo) : 0,
+    naleak: io.gNaL * (V - io.ENa), cl: io.gCl * (V - io.ECl), nav: io.gNav * (V - io.ENa), kv: io.gKv * (V - io.EKo),
+    cav: mode === 'neuron' ? io.gCa * (V - io.ECa) : 0
+  };
+  const ionOf = { kleak: 'K', kir: 'K', naleak: 'Na', cl: 'Cl', nav: 'Na', kv: 'K', cav: 'Ca' };
+  for (const k of Object.keys(cur)) {
+    const x = SLOTS[mode][k]; if (x === undefined || !(S.ing[k] > 0)) continue;
+    let I = cur[k]; if (k === 'cl') I = -I;     // anion: outward current = influx
+    const inward = I < 0, ion = ionOf[k];
+    spawn(k, ion, x, inward ? MT - 8 : MB + 8, inward ? MB + 30 : MT - 30, rateOf(I), dtR);
+  }
+  if (pp && pp.tot > 0) {
+    const x = SLOTS[mode].pump, r = rateOf(pp.tot, 0.05);
+    spawn('pumpNa', 'Na', x - 6, MB + 8, MT - 30, r * 1.5, dtR, 6); spawn('pumpK', 'K', x + 6, MT - 8, MB + 30, r, dtR, 6);
+  }
+  if (mode === 'neuron' && (S.ing.pmca || 0) > 0) spawn('pmca', 'Ca', SLOTS.neuron.pmca, MB + 8, MT - 30, rateOf(S.nca.c * 30, 0.5), dtR, 6);
+  // synaptic receptors
+  const gS = S.last.gSyn || 0;
+  if (gS > 0) {
+    const pNa = S.P.pNaSyn, INa = gS * pNa * (V - io.ENa), IK = gS * (1 - pNa) * (V - io.EKo);
+    RX.forEach((x, i) => { spawn('sN' + i, 'Na', x, MT - 8, MB + 30, rateOf(INa, 0.3) / 3, dtR, 4); spawn('sK' + i, 'K', x, MB + 8, MT - 30, rateOf(IK, 0.3) / 3, dtR, 4); });
+  }
+  if (mus && S.flux) {
+    const rr = rateOf(S.flux.Jrel, 2), ru = rateOf(S.flux.Jup, 0.05);
+    [312, 352, 392, 432].forEach((y, i) => { spawn('rel' + i, 'Ca', SRL.x1 - 20, y, y + (Math.random() - .5) * 20 + 30, rr / 4, dtR, 30); spawn('relR' + i, 'Ca', SRR.x0 + 20, y, y + 30, rr / 4, dtR, 30); });
+    [[330, 338], [390, 338], [770, 338], [830, 338]].forEach(([x, y], i) => spawn('up' + i, 'Ca', x, y - 40, y + 4, ru / 4, dtR, 8));
+  }
+}
+function releaseBurst() { for (let i = 0; i < 26; i++) { const x = 100 + Math.random() * 180; P.list.push({ ion: 'tx', x, y: 164, x1: x + (Math.random() - .5) * 30, y1: MT - 4, t: 0, life: 0.5 }); } }
+function drawParticles(dtR) {
+  const w = $('ions').width, h = $('ions').height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); ctx.restore();
+  const col = { Na: cssCol['--na'], K: cssCol['--k'], Cl: cssCol['--cl'], Ca: cssCol['--ca'], A: cssCol['--an'], tx: cssCol['--base'] };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const next = [];
+  for (const p of P.list) {
+    if (p.bg) {
+      if (!still && running) {
+        p.x += (Math.random() - .5) * 1.6; p.y += (Math.random() - .5) * 1.6;
+        const r = region(p.reg);
+        if (p.x < r.box[0] || p.x > r.box[2] || p.y < r.box[1] || p.y > r.box[3] || r.ex.some(b => inBox(p.x, p.y, b))) { const q = rndIn(p.reg); p.x = q[0]; p.y = q[1]; }
+      }
+      ctx.globalAlpha = 0.85; ctx.fillStyle = col[p.ion];
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.ion === 'A' ? 5.5 : 3.6, 0, 6.283); ctx.fill();
+      next.push(p); continue;
+    }
+    if (running) p.t += dtR;
+    const u = Math.min(p.t / p.life, 1);
+    if (u >= 1) continue;
+    const x = p.x + (p.x1 - p.x) * u, y = p.y + (p.y1 - p.y) * u;
+    ctx.globalAlpha = 1 - u * u; ctx.fillStyle = col[p.ion] || cssCol['--ink'];
+    ctx.beginPath(); ctx.arc(x, y, p.ion === 'tx' ? 2.4 : 3.8, 0, 6.283); ctx.fill();
+    next.push(p);
+  }
+  ctx.globalAlpha = 1; P.list = next;
+}
+
+/* ---------------- dynamic scene ---------------- */
+function updateScene() {
+  dyn.vm.textContent = f(S.V, 1) + ' mV';
+  dyn.vi.textContent = 'inside: ' + f(S.V, 1) + ' mV';
+  const gt = S.gt;
+  const open = { nav: gt.m * gt.m * gt.m * gt.h, kv: Math.pow(gt.n, 4), cav: gt.q * gt.q * gt.r };
+  for (const k of Object.keys(dyn.pores)) {
+    const el = dyn.pores[k]; if (!el) continue;
+    const o = open[k] !== undefined ? open[k] : 1, x = SLOTS[mode][k], wdt = 1 + 7 * Math.sqrt(clamp(o, 0, 1));
+    el.setAttribute('x', x - wdt / 2); el.setAttribute('width', wdt);
+  }
+  const gS = S.last ? S.last.gSyn : 0, gRef = mode === 'neuron' ? 0.004 * Math.max(S.ing.syn || 0, 1) : S.P.gEP;
+  const so = clamp(gS / gRef, 0, 1);
+  dyn.rp.forEach((el, i) => { if (el) { el.setAttribute('x', RX[i] - 0.5 - so * 3); el.setAttribute('width', 1 + so * 6); } });
+  if (mode === 'muscle') {
+    const F = M.force(S), sh = clamp(F, 0, 1.2) * 16;
+    dyn.thinL.setAttribute('transform', `translate(${sh},0)`); dyn.thinR.setAttribute('transform', `translate(${-sh},0)`);
+    const th = S.ing.tn ? S.ca.tn / M.FIBRE[fibre].Btn : 0;
+    dyn.tn.forEach((el, i) => { el.style.fill = (i % 6) / 6 < th ? cssCol['--accent'] : 'var(--base)'; });
+    const att = S.ca.X + S.ca.Xr, nH = dyn.heads.length;
+    dyn.heads.forEach((el, i) => { const on = ((i * 7) % nH) / nH < att; el.style.stroke = on ? cssCol['--accent'] : 'var(--myosin)'; });
+    const ang = -120 + 240 * clamp(F, 0, 1.1) / 1.1, r = 17, cx = 970, cy = 514;
+    dyn.needle.setAttribute('x2', cx + r * Math.sin(ang * Math.PI / 180)); dyn.needle.setAttribute('y2', cy - r * Math.cos(ang * Math.PI / 180));
+    let d = `M930 ${cy}`; const n = 6, x0 = 930, x1 = 948; for (let i = 1; i <= n; i++) d += ` L${x0 + (x1 - x0) * i / n} ${cy + (i % 2 ? -6 : 6)}`; d += ` L948 ${cy}`;
+    dyn.spring.setAttribute('d', d);
+  }
+}
+
+/* ---------------- recordings ---------------- */
+function sample() {
+  const sp = SPEEDS[speedIdx], step = sp.win / 700;
+  if (S.t - lastSample < step) return; lastSample = S.t;
+  const io = S.last ? S.last.io : null, c = M.conc(S);
+  trace.push({ t: S.t, V: S.V, ca: mode === 'muscle' ? S.ca.c : S.nca.c, F: M.force(S),
+    iNa: io ? io.gNav * (S.V - io.ENa) : 0, iK: io ? io.gKv * (S.V - io.EKo) : 0, na: c.Na, k: c.K, w: S.w * 100 });
+  const t0 = S.t - sp.win; let i = 0; while (i < trace.length && trace[i].t < t0) i++; if (i > 0) trace.splice(0, i);
+}
+function drawRec() {
+  const svg = $('rec'), Wd = Math.max(svg.clientWidth, 300), sp = SPEEDS[speedIdx], mus = mode === 'muscle';
+  const panels = sp.fast
+    ? [{ key: 'V', lab: 'Vm (mV)', lo: -110, hi: 80 },
+       mus ? { key: 'ca', lab: 'Free Ca²⁺ (µM)', lo: 0, hi: null, min: 2 } : { key: 'ca', lab: 'Ca²⁺ inside (µM)', lo: 0, hi: null, min: 0.3 },
+       mus ? { key: 'F', lab: 'Force (% of max)', lo: 0, hi: 1.1, pct: true } : { key: 'cur', lab: 'Current (µA/cm²)', sym: true }]
+    : [{ key: 'V', lab: 'Vm (mV)', lo: -110, hi: 80 }, { key: 'conc', lab: 'Inside (mM)', lo: 0, hi: 200 }, { key: 'w', lab: 'Cell volume (%)', lo: 50, hi: 250 }];
+  const ph = Wd < 560 ? 104 : 128, gap = 26, L = 54, R = 64, top = 10, Hh = top + panels.length * (ph + gap) + 6;
+  svg.setAttribute('viewBox', `0 0 ${Wd} ${Hh}`); svg.style.height = Hh + 'px';
+  const tEnd = S.t, tStart = tEnd - sp.win, X = t => L + (t - tStart) / sp.win * (Wd - L - R);
+  let g = '';
+  panels.forEach((p, pi) => {
+    const y0 = top + pi * (ph + gap), y1 = y0 + ph;
+    let lo = p.lo, hi = p.hi;
+    if (p.key === 'ca') hi = Math.max(p.min, ...trace.map(d => d.ca)) * 1.15;
+    if (p.key === 'cur') { const m = Math.max(10, ...trace.map(d => Math.max(Math.abs(d.iNa), Math.abs(d.iK)))) * 1.1; lo = -m; hi = m; }
+    const Y = v => y1 - (clamp(v, lo, hi) - lo) / (hi - lo) * ph;
+    const ticks = niceTicks(lo, hi, 4);
+    ticks.forEach(v => { g += `<line class="gl" x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${p.pct ? f(v * 100, 0) : f(v, Math.abs(hi - lo) < 3 ? 1 : 0)}</text>`; });
+    g += `<line class="ax" x1="${L}" x2="${L}" y1="${y0}" y2="${y1}"/><text class="al" x="${L}" y="${y0 - 2}">${p.lab}</text>`;
+    const line = (key, col, wdt = 2) => { if (trace.length < 2) return ''; let d = ''; for (const s of trace) d += (d ? 'L' : 'M') + X(s.t).toFixed(1) + ' ' + Y(s[key]).toFixed(1); return `<path d="${d}" style="fill:none;stroke:${col};stroke-width:${wdt};stroke-linejoin:round"/>`; };
+    if (p.key === 'V') {
+      const r = M.readout(S), E = [['K', r.E.K, '--k'], ['Na', r.E.Na, '--na'], ['Cl', r.E.Cl, '--cl']];
+      const used = [];
+      E.forEach(([n, v, c]) => { if (!isFinite(v) || v < lo || v > hi) return; let yy = Y(v); while (used.some(u => Math.abs(u - yy) < 12)) yy += 12; used.push(yy);
+        g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(${c});stroke-dasharray:5 4;stroke-width:1.3"/><text class="el" x="${Wd - R + 4}" y="${yy + 4}" style="fill:var(${c})">E${n === 'Na' ? 'Na' : n} ${f(v, 0)}</text>`; });
+      g += line('V', 'var(--ink)', 2.2);
+    } else if (p.key === 'cur') { g += line('iNa', 'var(--na)') + line('iK', 'var(--k)'); g += `<text class="el" x="${Wd - R + 4}" y="${Y(hi * 0.6)}" style="fill:var(--k)">I K (out)</text><text class="el" x="${Wd - R + 4}" y="${Y(lo * 0.6)}" style="fill:var(--na)">I Na (in)</text>`; }
+    else if (p.key === 'conc') { g += line('na', 'var(--na)') + line('k', 'var(--k)'); const l = trace[trace.length - 1]; if (l) g += `<text class="el" x="${Wd - R + 4}" y="${Y(l.k) + 4}" style="fill:var(--k)">K⁺ ${f(l.k, 0)}</text><text class="el" x="${Wd - R + 4}" y="${Y(l.na) + 4}" style="fill:var(--na)">Na⁺ ${f(l.na, 0)}</text>`; }
+    else g += line(p.key, p.key === 'F' ? 'var(--accent)' : p.key === 'ca' ? 'var(--ca)' : 'var(--ink)');
+  });
+  const y = top + panels.length * (ph + gap) - gap + 18;
+  const unit = sp.win >= 3600000 ? ['h', 3600000] : sp.win >= 60000 ? ['min', 60000] : sp.win >= 2000 ? ['s', 1000] : ['ms', 1];
+  niceTicks(0, sp.win / unit[1], 5).forEach(v => { const t = tEnd - sp.win + v * unit[1]; g += `<text class="tk" x="${X(t)}" y="${y}" text-anchor="middle">${f(v - sp.win / unit[1], unit[1] === 1 && sp.win < 10 ? 1 : 0)} ${unit[0]}</text>`; });
+  svg.innerHTML = g;
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || raw;
+  const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(10)); return out;
+}
+
+/* ---------------- tiles, balance, energy ---------------- */
+function tile(k, v, unit, d, hot) { return `<div class="tile${hot ? ' hot' : ''}"><div class="k">${k}</div><div class="v">${v}<small>${unit}</small></div><div class="d">${d || '&nbsp;'}</div></div>`; }
+function updateTiles(r) {
+  const mus = mode === 'muscle', atpTot = r.atp.pump + r.atp.serca + r.atp.myo + r.atp.pmca;
+  let h = tile('Membrane potential', f(r.V, 1), 'mV', r.V < -40 ? 'inside negative' : r.V > 0 ? 'inside positive' : 'depolarised', S.V > 0);
+  if (mus) {
+    h += tile('Free Ca²⁺ in myoplasm', r.caC < 1 ? f(r.caC * 1000, 0) : f(r.caC, 2), r.caC < 1 ? 'nM' : 'µM', 'rest ≈ 50 nM', r.caC > 0.5);
+    h += tile('Force', f(r.force * 100, 0), '% max', 'of this fibre’s 200 Hz tetanus', r.force > 0.05);
+    h += tile('Ca²⁺ in the SR', f(r.srLoad, 2), 'mM', 'per litre of fibre');
+    h += tile('K⁺ in T-tubules', f(S.KT, 1), 'mM', 'bath ' + f(S.o.K, 1) + ' mM', S.KT > S.o.K + 1);
+  } else {
+    h += tile('Na⁺ inside', f(r.c.Na, 1), 'mM', 'K⁺ ' + f(r.c.K, 0) + ' mM');
+    h += tile('Spikes counted', f(mon.spikes, 0), '', mon.lastWidth ? 'last above 0 mV for ' + f(mon.lastWidth, 2) + ' ms' : '');
+    h += tile('Ca²⁺ inside', f(r.caC * 1000, 0), 'nM', 'rest ≈ 100 nM');
+  }
+  h += tile('ATP use now', f(atpTot, atpTot < 100 ? 1 : 0), 'µM/s', mus ? 'per litre of cell water' : f(atpTot * MOLEC_PER_UM / 1e6, 0) + ' million/s in this soma', atpTot > 200);
+  if (!mus || Math.abs(r.w - 1) > 0.02) h += tile('Cell volume', f(r.w * 100, 0), '%', r.w > 1.05 ? 'swelling' : r.w < 0.95 ? 'shrinking' : 'normal', Math.abs(r.w - 1) > 0.05);
+  $('tiles').innerHTML = h;
+}
+function bars(parts, max) { return `<div class="track">${parts.map(([v, c]) => `<i style="width:${clamp(v / max * 100, 0, 100)}%;background:var(${c})"></i>`).join('')}</div>`; }
+function updateBalance(r) {
+  const o = S.o, c = r.c, ca2o = 2 * o.Ca, ca2i = 2 * r.caC * 1e-3;
+  const posO = o.Na + o.K + ca2o, negO = o.Cl + o.A, posI = c.Na + c.K + ca2i, negI = c.Cl + c.A;
+  const mx = Math.max(posO, negO, posI, negI, 1);
+  const volt = x => Math.abs(x) * 96485 / S.P.S;          // V for x mM unpaired charge
+  let h = `<div><b style="font-size:13px">Charge (mEq/L)</b>
+    <div class="bar-row"><span class="lab">outside +</span>${bars([[o.Na, '--na'], [o.K, '--k'], [ca2o, '--ca']], mx)}<span class="val">${f(posO, 0)}</span></div>
+    <div class="bar-row"><span class="lab">outside −</span>${bars([[o.Cl, '--cl'], [o.A, '--an']], mx)}<span class="val">${f(negO, 0)}</span></div>
+    <div class="bar-row"><span class="lab">inside +</span>${bars([[c.Na, '--na'], [c.K, '--k']], mx)}<span class="val">${f(posI, 0)}</span></div>
+    <div class="bar-row"><span class="lab">inside −</span>${bars([[c.Cl, '--cl'], [c.A, '--an']], mx)}<span class="val">${f(negI, 0)}</span></div></div>`;
+  const dO = posO - negO, dI = posI - negI, bad = Math.abs(dO) > 1 || Math.abs(dI) > 1;
+  h += `<div class="verdict ${bad ? 'bad' : 'ok'}">${bad ? `<b>Not electroneutral.</b> ${Math.abs(dI) > 1 ? `Inside has ${f(Math.abs(dI), 0)} mEq/L of unpaired ${dI > 0 ? 'positive' : 'negative'} charge, which would put about ${f(volt(dI), 0)} V across the membrane. ` : ''}${Math.abs(dO) > 1 ? `Outside has ${f(Math.abs(dO), 0)} mEq/L unpaired. ` : ''}Real solutions never do this: add the missing ${dI > 0 || dO > 0 ? 'anions' : 'cations'}.` : `<b>Electroneutral on both sides.</b> The resting potential needs only about ${f(Math.abs(S.V) * 1e-3 * 1e-6 / 96485 * S.P.S * 1e6 * 1e3, 1)} µM of charge on the membrane.`}</div>`;
+  const oo = r.osmOut, oi = r.osmIn, mo = Math.max(oo, oi, 1);
+  h += `<div><b style="font-size:13px">Osmolarity (mOsm/L)</b>
+    <div class="bar-row"><span class="lab">outside</span>${bars([[oo, '--base']], mo)}<span class="val">${f(oo, 0)}</span></div>
+    <div class="bar-row"><span class="lab">inside</span>${bars([[oi, '--base']], mo)}<span class="val">${f(oi, 0)}</span></div></div>`;
+  const naNet = r.naLeak - 3 * r.pumpRate, kNet = r.kLeak - 2 * r.pumpRate;
+  h += `<div class="scroll"><table class="flux"><thead><tr><th>Ion</th><th>Out / in (mM)</th><th>E (mV)</th><th>Leak (µM/s)</th><th>Pump (µM/s)</th></tr></thead><tbody>
+    <tr><td style="color:var(--na)">Na⁺</td><td>${f(o.Na, 0)} / ${f(c.Na, 1)}</td><td>${f(r.E.Na, 0)}</td><td>${f(Math.abs(r.naLeak), 1)} ${r.naLeak >= 0 ? 'in' : 'out'}</td><td>${f(3 * r.pumpRate, 1)} out</td></tr>
+    <tr><td style="color:var(--k)">K⁺</td><td>${f(o.K, 1)} / ${f(c.K, 0)}</td><td>${f(r.E.K, 0)}</td><td>${f(Math.abs(r.kLeak), 1)} ${r.kLeak >= 0 ? 'out' : 'in'}</td><td>${f(2 * r.pumpRate, 1)} in</td></tr>
+    <tr><td style="color:var(--cl)">Cl⁻</td><td>${f(o.Cl, 0)} / ${f(c.Cl, 1)}</td><td>${f(r.E.Cl, 0)}</td><td colspan="2">${Math.abs(S.V - r.E.Cl) < 0.5 ? 'at equilibrium' : 'not at equilibrium'}</td></tr>
+    <tr><td style="color:var(--ca)">Ca²⁺</td><td>${f(o.Ca, 1)} / ${f(r.caC * 1000, 0)} nM</td><td>${f(r.E.Ca, 0)}</td><td colspan="2">${mode === 'muscle' ? 'held low by SERCA' : 'held low by PMCA'}</td></tr></tbody></table></div>`;
+  const turn = Math.max(r.naLeak, 3 * r.pumpRate, 1), steady = Math.abs(naNet) < 0.02 * turn + 0.2 && Math.abs(kNet) < 0.02 * turn + 0.2;
+  const anyIons = o.Na + o.K + c.Na + c.K > 10;
+  h += `<div class="verdict ${steady && anyIons ? 'ok' : 'bad'}">${!anyIons ? '<b>No ions yet.</b> Fill the bath and the cell.' : steady ? '<b>Pump and leaks balance:</b> the gradients will hold.' : `<b>Not in balance:</b> Na⁺ ${naNet > 0 ? 'gains' : 'loses'} ${f(Math.abs(naNet), 1)} µM/s and K⁺ ${kNet > 0 ? 'loses' : 'gains'} ${f(Math.abs(kNet), 1)} µM/s. Fast-forward to see where it settles.`}</div>`;
+  $('balance').innerHTML = h;
+}
+function updateEnergy(r) {
+  const a = r.atp, rows = [['Na⁺/K⁺-ATPase', a.pump, '--na']];
+  if (mode === 'muscle') rows.push(['SERCA', a.serca, '--t2'], ['Myosin ATPase', a.myo, '--accent']); else rows.push(['PMCA (Ca²⁺ pump)', a.pmca, '--ca']);
+  const tot = rows.reduce((s, x) => s + x[1], 0), mx = Math.max(tot, 1);
+  let h = rows.map(([n, v, c]) => `<div class="bar-row"><span class="lab">${n}</span>${bars([[v, c]], mx)}<span class="val">${f(v, v < 100 ? 1 : 0)}</span></div>`).join('');
+  h += `<div class="bar-row"><span class="lab"><b>Total</b></span>${bars([[tot, '--ink']], mx)}<span class="val">${f(tot, tot < 100 ? 1 : 0)} µM/s</span></div>`;
+  const store = mode === 'muscle' ? 7 + 25 : 3;
+  const last = tot > 0.01 ? store * 1000 / tot : Infinity;
+  h += `<p class="cap" style="margin:4px 0">Without resynthesis, ${mode === 'muscle' ? 'ATP (7 mM) and PCr (25 mM)' : 'ATP (≈3 mM)'} would last <b>${isFinite(last) ? last > 7200 ? f(last / 3600, 1) + ' h' : last > 120 ? f(last / 60, 1) + ' min' : f(last, 1) + ' s' : '—'}</b> at this rate.${mode === 'neuron' ? ` That is ${f(tot * MOLEC_PER_UM / 1e6, 0)} million ATP per second for this soma.` : ''}</p>`;
+  if (lastCost) {
+    const L = lastCost;
+    if (mode === 'neuron') {
+      const ions = L.naIn * MOLEC_PER_UM;
+      h += `<div class="verdict ok"><b>Last stimulus${L.n > 1 ? ` (${L.n} pulses)` : ''}:</b> ${f(L.naIn, 1)} µM of Na⁺ entered (≈ ${f(ions / 1e6, 1)} million ions), which the pump will clear with ≈ ${f(L.pumpATP * MOLEC_PER_UM / 1e6, 1)} million ATP. Intracellular Na⁺ rose by only ${f(L.naIn / 1000 / Math.max(M.conc(S).Na, 0.01) * 100, 3)}%: one spike barely dents the gradients.</div>`;
+    } else {
+      const tt = L.pumpATP + L.sercaATP + L.myoATP || 1;
+      h += `<div class="verdict ok"><b>Last stimulus${L.n > 1 ? ` (${L.n} pulses)` : ''}, ATP per litre of cell water:</b></div>`;
+      h += [['Na⁺/K⁺ pump (Na⁺ in ÷ 3)', L.pumpATP, '--na'], ['SERCA (Ca²⁺ released ÷ 2)', L.sercaATP, '--t2'], ['Cross-bridges', L.myoATP, '--accent']]
+        .map(([n, v, c]) => `<div class="bar-row"><span class="lab">${n}</span>${bars([[v, c]], tt)}<span class="val">${f(v, v < 10 ? 1 : 0)} µM · ${f(v / tt * 100, 0)}%</span></div>`).join('');
+      h += `<p class="cap" style="margin:2px 0">Ca²⁺ released: ${f(L.caRel, 0)} µM. Na⁺ entered: ${f(L.naIn, 1)} µM. Ca²⁺ cycling costs ${f(L.sercaATP / tt * 100, 0)}% here; Barclay et al. (2007) report 30–40% in isometric contractions.</p>`;
+    }
+  }
+  $('energy').innerHTML = h;
+}
+
+/* ---------------- goals ---------------- */
+function goalList() {
+  const mus = mode === 'muscle', lo = mus ? -95 : -78, hi = mus ? -78 : -60;
+  const r = M.readout(S), c = r.c, o = S.o;
+  const neutral = Math.abs(r.chargeIn) < 1 && Math.abs(r.chargeOut) < 1 && c.K + c.Na > 100 && o.Na + o.K > 100;
+  const g = [
+    { k: 'neutral', t: 'Fill both sides without unpaired charge', h: 'Bath and cell each need > 100 mM of cations, balanced by anions.', ok: neutral },
+    { k: 'osm', t: 'Keep the cell from swelling or shrinking', h: 'Match osmolarity: volume within 97–103%.', ok: neutral && Math.abs(S.w - 1) < 0.03 },
+    { k: 'neg', t: 'Make the inside negative', h: 'You need a K⁺ gradient and channels that let only K⁺ through.', ok: S.V < -40 && neutral },
+    { k: 'rest', t: `Reach a ${mus ? 'muscle fibre' : 'neuron'}’s resting potential`, h: `${lo} to ${hi} mV with realistic gradients (K⁺ inside > 100 mM, Na⁺ outside > 100 mM).`, ok: S.V > lo && S.V < hi && c.K > 100 && o.Na > 100 },
+    { k: 'steady', t: 'Stay steady for an hour', h: 'Fast-forward 1 h: Vm, Na⁺ and volume must hold. Leaks need a pump.', ok: mon.steadyMs >= 3600000 },
+    { k: 'ap', t: 'Fire an action potential', h: 'The inside must swing above 0 mV. Which channels make it regenerative?', ok: mon.peakV > 0 },
+    { k: 'repol', t: 'Repolarise within 2 ms', h: 'Time above 0 mV under 2 ms.', ok: mon.lastWidth !== null && mon.lastWidth < 2 }
+  ];
+  if (!mus) g.push({ k: 'follow', t: 'Follow 100 Hz', h: 'Ten spikes from ten synaptic inputs at 100 Hz.', ok: !!goalsDone.follow });
+  else g.push(
+    { k: 'release', t: 'Release Ca²⁺ from the SR', h: 'Free myoplasmic Ca²⁺ above 1 µM after a nerve impulse.', ok: mon.caPeak > 1 },
+    { k: 'twitch', t: 'Make it twitch', h: 'Force above 10% of maximum.', ok: mon.fPeak > 0.1 },
+    { k: 'relax', t: 'Relax again', h: 'Force back below 5% after a twitch, without a new stimulus.', ok: mon.fPeak > 0.1 && mon.relaxed && M.force(S) < 0.05 },
+    { k: 'tet', t: 'Produce a fused tetanus', h: 'A train with force above 80% and ripple below 5%.', ok: !!goalsDone.tet }
+  );
+  return g;
+}
+function buildGoals() { goalsDone = {}; $('goals').innerHTML = goalList().map(x => `<li id="go-${x.k}"><span class="mk"></span><span>${x.t}<small>${x.h}</small></span></li>`).join(''); }
+function updateGoals() {
+  $('goalCap').textContent = building ? 'Building from scratch. Each challenge checks the model live and stays ticked once done.' : 'Press “Start empty” to take the challenges: build the cell from nothing, one ingredient at a time.';
+  for (const x of goalList()) {
+    if (x.ok && building) goalsDone[x.k] = true;
+    const li = $('go-' + x.k); if (!li) continue;
+    li.classList.toggle('done', !!goalsDone[x.k]); li.querySelector('.mk').textContent = goalsDone[x.k] ? '✓' : '';
+  }
+}
+function monitor(dtSim) {
+  const V = S.V;
+  if (!mon.above && V > 0) { mon.above = true; mon.tUp = S.t; mon.spikes++; }
+  if (mon.above && V < 0) { mon.above = false; mon.lastWidth = S.t - mon.tUp; }
+  mon.peakV = Math.max(mon.peakV, V);
+  if (mode === 'muscle') {
+    mon.caPeak = Math.max(mon.caPeak, S.ca.c);
+    const F = M.force(S);
+    if (F > mon.fPeak) mon.fPeak = F;
+    if (F > 0.1) mon.relaxed = false;
+    if (!mon.relaxed && F < 0.05 && (!S.stim.queue.length)) mon.relaxed = true;
+    if (mon.trainEnd > 0 && S.t < mon.trainEnd && S.t > mon.trainEnd - 100) mon.fWin.push(F);
+    if (mon.trainEnd > 0 && S.t >= mon.trainEnd && mon.fWin.length) {
+      const mx = Math.max(...mon.fWin), mn = Math.min(...mon.fWin);
+      if (mx > 0.8 && (mx - mn) / mx < 0.05) goalsDone.tet = true;
+      mon.fWin = []; mon.trainEnd = -1;
+    }
+  } else if (mon.trainEnd > 0 && S.t >= mon.trainEnd + 15) {
+    if (mon.trainHz >= 99 && mon.trainN >= 10 && mon.spikes - mon.trainSpikes0 >= mon.trainN) goalsDone.follow = true;
+    mon.trainEnd = -1;
+  }
+}
+function slowMonitor(dtSim) {
+  const c = M.conc(S), now = { V: S.V, na: c.Na, w: S.w };
+  if (mon.prev) {
+    const dm = dtSim / 60000 || 1e-9;
+    const ok = Math.abs(now.V - mon.prev.V) / dm < 0.05 && Math.abs(now.na - mon.prev.na) / dm < 0.02 && Math.abs(now.w - mon.prev.w) / dm < 0.0005 && S.V < -40;
+    mon.steadyMs = ok ? mon.steadyMs + dtSim : 0;
+  }
+  mon.prev = now;
+}
+
+/* ---------------- experiments ---------------- */
+function exp(t, p, fn) { return { t, p, fn }; }
+function setupComplete(mut) { newCell('complete'); building = false; if (mut) mut(); syncIngs(); buildScene(); }
+function buildExperiments() {
+  const N = mode === 'neuron';
+  const list = N ? [
+    exp('Only K⁺ channels', 'Remove every channel except the K⁺ leak. Where does Vm go, and why exactly there?', () => setupComplete(() => { for (const k of ['naleak', 'cl', 'nav', 'kv', 'cav']) S.ing[k] = 0; })),
+    exp('Stop the pump, fast-forward', 'Remove the Na⁺/K⁺ pump and run 1 h per second. Watch the gradients, Vm and the cell volume.', () => { setupComplete(() => { S.ing.pump = 0; }); setSpeed(5); }),
+    exp('Threshold', 'Weaken the synapse to 20 inputs and fire. Then fire twice in quick succession with a 200 Hz, 2-pulse train.', () => { setupComplete(() => { S.ing.syn = 20; }); $('hz').value = 200; $('nPulse').value = 2; syncStim(); }),
+    exp('No voltage-gated K⁺ channels', 'Fire the neuron. What repolarises the membrane now, and how long does it take?', () => setupComplete(() => { S.ing.kv = 0; })),
+    exp('Refractory period', 'Fire 20 pulses at 300 Hz. How many spikes do you count, and why not 20?', () => { setupComplete(); $('hz').value = 300; $('nPulse').value = 20; syncStim(); }),
+    exp('Raise outside K⁺ to 12 mM', 'What happens to E_K, the resting potential and the spike?', () => setupComplete(() => { S.o.K = 12; S.o.A = Math.max(0, S.o.A + 8); }))
+  ] : [
+    exp('Twitch, then tetanus', 'Fire once, then run trains at 10, 30 and 100 Hz. A single twitch reaches about a third of maximum; where does force fuse, and what happens to Ca²⁺?', () => { setupComplete(); $('hz').value = 100; $('nPulse').value = 40; syncStim(); }),
+    exp('Slow versus fast fibre', 'Switch to a slow fibre and repeat a 20 Hz train. Why does it fuse at a lower rate?', () => { fibre = 'slow'; segPress('fibreSeg', 'slow'); setupComplete(); $('hz').value = 20; $('nPulse').value = 20; syncStim(); }),
+    exp('Remove the T-tubules', 'The AP still fires at the surface. Does the fibre contract?', () => setupComplete(() => { S.ing.ttub = 0; S.KT = S.o.K; })),
+    exp('Remove SERCA', 'Fire once. Can the fibre relax, and where does the Ca²⁺ go?', () => setupComplete(() => { S.ing.serca = 0; })),
+    exp('Add parvalbumin', 'Give the fibre 1500 µM of parvalbumin sites, as in a mouse fast fibre, and compare the twitch with the human default.', () => setupComplete(() => { setIng(M.ING.muscle.find(d => d.k === 'pv'), 1500); })),
+    exp('Remove troponin–tropomyosin', 'Without the switch, does force still need Ca²⁺?', () => setupComplete(() => { S.ing.tn = 0; })),
+    exp('Take away ATP', 'Pumps stop and cross-bridges cannot detach. Watch force and fast-forward to see the gradients.', () => setupComplete(() => { S.ing.atp = 0; })),
+    exp('Remove acetylcholinesterase', 'Fire the motor neuron once. How many muscle APs do you get?', () => setupComplete(() => { S.ing.ache = 0; })),
+    exp('Remove ClC-1, then a train', 'Run 40 pulses at 40 Hz and look at the voltage after the train, with and without Cl⁻ channels.', () => { setupComplete(() => { S.ing.cl = 0; }); $('hz').value = 40; $('nPulse').value = 40; syncStim(); }),
+    exp('K⁺ piles up in the T-tubules', 'Hold 100 Hz for 2 s and watch the T-tubular K⁺ and the AP peaks. The force barely falls: this model has no slow inactivation, so it shows the cause of fatigue without the fatigue.', () => { setupComplete(); $('hz').value = 100; $('nPulse').value = 200; syncStim(); })
+  ];
+  $('experiments').innerHTML = list.map((e, i) => `<div class="exp"><b>${e.t}</b><p>${e.p}</p><button class="btn ghost" data-i="${i}">Set up</button></div>`).join('');
+  $('experiments').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; list[+b.dataset.i].fn(); updateAll(true); $('hero').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+}
+function syncStim() { $('hzOut').textContent = $('hz').value + ' Hz'; $('nOut').textContent = $('nPulse').value; $('ampOut').textContent = $('amp').value + ' µA/cm²'; }
+
+/* ---------------- loop ---------------- */
+let lastTs = 0, uiClock = 0, recClock = 0;
+function updateAll(force) {
+  const r = M.readout(S);
+  updateTiles(r); updateBalance(r); updateEnergy(r); updateGoals(); syncIons(); syncIngs();
+  if (force) drawRec();
+}
+function frame(ts) {
+  const dtR = Math.min((ts - (lastTs || ts)) / 1000, 0.05); lastTs = ts;
+  const sp = SPEEDS[speedIdx];
+  if (running) {
+    const ev0 = S.events.length;
+    if (sp.fast) {
+      const sim = dtR * 1000 * sp.f, dt = 0.01, n = Math.min(Math.round(sim / dt), 5000);
+      if (pending && pending.spikes0 === undefined) pending.spikes0 = mon.spikes;
+      for (let i = 0; i < n; i++) { M.stepFast(S, dt); monitor(dt); sample(); }
+      finishCost();
+    } else {
+      const sim = dtR * 1000 * sp.f, steps = Math.max(1, Math.min(Math.ceil(sim / 1000), 120)), dt = sim / steps;
+      for (let i = 0; i < steps; i++) { M.stepSlow(S, dt); slowMonitor(dt); sample(); }
+    }
+    for (let i = ev0; i < S.events.length; i++) if (S.events[i].type === 'release') releaseBurst();
+    if (S.events.length > 50) S.events.splice(0, S.events.length - 50);
+    fluxParticles(dtR);
+  }
+  syncBackground(); drawParticles(dtR); updateScene();
+  recClock += dtR; uiClock += dtR;
+  if (recClock > 1 / 30) { recClock = 0; drawRec(); }
+  if (uiClock > 0.2) { uiClock = 0; updateAll(false); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- wiring ---------------- */
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== mode) setMode(b.dataset.v); });
+$('fibreSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fibre = b.dataset.v; segPress('fibreSeg', fibre); newCell('complete'); });
+$('speedSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.v); });
+$('emptyBtn').addEventListener('click', () => newCell('empty'));
+$('fullBtn').addEventListener('click', () => newCell('complete'));
+$('fireBtn').addEventListener('click', fire);
+$('trainBtn').addEventListener('click', train);
+$('injBtn').addEventListener('click', inject);
+$('pauseBtn').addEventListener('click', () => { running = !running; $('pauseBtn').textContent = running ? 'Pause' : 'Run'; });
+$('clearBtn').addEventListener('click', () => { trace = []; lastSample = -1e9; mon.spikes = 0; });
+for (const id of ['hz', 'nPulse', 'amp']) $(id).addEventListener('input', syncStim);
+$('drawerToggle').addEventListener('click', () => { const c = $('controls'), col = c.classList.toggle('collapsed'); $('drawerToggle').setAttribute('aria-expanded', !col); $('drawerChevron').textContent = col ? '▴' : '▾'; });
+const ro = new ResizeObserver(() => { sizeCanvas(); drawRec(); }); ro.observe($('hero')); ro.observe($('rec'));
+const mo = new MutationObserver(readColours); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColours);
+readColours(); syncStim(); setMode('neuron'); sizeCanvas();
+requestAnimationFrame(frame);
+}
+
+</script>
+</body>
+</html>

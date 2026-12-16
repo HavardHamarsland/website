@@ -1,0 +1,73 @@
+---
+image: ../assets/img/og.jpg
+pagetitle: "Tools"
+open-graph:
+  title: "Tools: Håvard Hamarsland"
+twitter-card:
+  title: "Tools: Håvard Hamarsland"
+description: "Interactive models of muscle mechanics, endurance performance and the action potential, built for teaching exercise physiology."
+---
+
+::: {.hh-wrap}
+
+::: {.hh-page-head}
+[Teaching tools]{.hh-overline .red}
+
+```{=html}
+<h1>Models you can take apart</h1>
+```
+
+::: {.hh-lead}
+Three interactive models of things I teach. Every slider feeds one underlying model, so changing the heart changes the race time and changing a tendon changes the rate of force development. The numbers come from published data wherever published data exist.
+:::
+:::
+
+::: {.hh-grid-3}
+::: {.hh-panel .hh-card}
+[01 · Strength]{.hh-card-label}
+
+### [Muscle mechanics](muscle-mechanics/)
+
+From one sarcomere to the elbow joint. Change the architecture, fibre type, tendon stiffness and motor unit pool, then watch filament overlap, force, velocity, power and rate of force development follow.
+
+[Open the tool →]{.hh-more}
+:::
+
+::: {.hh-panel .hh-card}
+[02 · Endurance]{.hh-card-label}
+
+### [Endurance performance](endurance-performance/)
+
+VO~2~max built up from the Fick equation, then turned into race times by threshold and economy. Change the heart, the blood, the muscle, the altitude or the shoes, and see which races move.
+
+[Open the tool →]{.hh-more}
+:::
+
+::: {.hh-panel .hh-card}
+[03 · Excitation]{.hh-card-label}
+
+### [Action potential](action-potential/)
+
+Build an excitable cell from ions, channels and pumps until it holds a resting potential, then fire it. Follow the signal into a muscle fibre, down through the T-tubules to calcium, force and the ATP bill.
+
+[Open the tool →]{.hh-more}
+:::
+:::
+
+::: {.hh-section}
+::: {.hh-panel .hh-question}
+::: {.hh-question-text}
+[How to read them]{.hh-overline .red}
+
+## The assumptions are part of the tool
+
+Each page ends with a section setting out how the model works, which numbers are measured, which are assumptions, and where the model is known to be wrong. That section is not a disclaimer bolted on afterwards. It is the part I would want a student to read closely, because knowing which quantity is solid and which is a guess is most of what separates a model from a picture.
+
+A grey dashed line on every plot shows the default settings, so the effect of a change is always visible against where it started.
+
+These are teaching tools, not clinical or prescriptive ones. They are built to make a mechanism visible and to be argued with.
+:::
+:::
+:::
+
+:::

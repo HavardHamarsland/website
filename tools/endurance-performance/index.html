@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endurance Performance Explorer</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+.site-back { display: inline-flex; align-items: center; gap: 7px; font: 500 13px var(--font-body);
+  color: var(--muted); text-decoration: none; padding: 6px 0; margin-bottom: 2px; }
+.site-back:hover { color: var(--accent); }
+.site-back b { font-weight: 700; color: var(--ink); }
+</style>
+<style>
+
+/* Layout idea: a physiology bench. Controls on the left like an amplifier rack, recordings on chart paper to the right. */
+:root {
+  --paper: #eef0ec;
+  --panel: #fbfbf9;
+  --ink: #1a2028;
+  --muted: #5b646d;
+  --grid: #e1e5e0;
+  --rule: #cdd3cd;
+  --accent: #b1232c;      /* muscle red, also type I fibres */
+  --t2: #2a5e8c;          /* type II fibres */
+  --actin: #c4821a;
+  --myosin: #2d7c71;
+  --base: #9aa2a8;
+  --tendon: #cdbf9f;
+  --bone: #d8d4c8;
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+    --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e; --tendon: #8a7f66; --bone: #4a4f57;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+  --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e; --tendon: #8a7f66; --bone: #4a4f57;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 18px 20px 48px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; border-bottom: 3px solid var(--ink); padding-bottom: 10px; }
+h1 { font-family: var(--font-display); font-stretch: 66%; font-weight: 800; font-size: clamp(32px, 5.4vw, 64px); line-height: .9; letter-spacing: -.005em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lede { max-width: 62ch; margin: 0; color: var(--muted); font-size: 14px; }
+.lede b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; margin-top: 16px; align-items: start; }
+/* controls */
+aside.controls { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 14px 14px; }
+.drawer-toggle { display: none; }
+.grp > h2 { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.grp > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.ctl { display: grid; gap: 3px; margin-bottom: 11px; }
+.ctl .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+input[type=range]:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid var(--t2); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin: 4px 0 7px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; margin-bottom: 10px; }
+.seg button { flex: 1; font: 500 13px var(--font-body); padding: 7px 6px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.btn { font: 600 13px var(--font-body); padding: 7px 12px; border-radius: 7px; border: 1px solid var(--ink); background: var(--ink); color: var(--panel); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:hover { filter: brightness(1.1); }
+.actions { display: flex; gap: 8px; margin-top: 14px; }
+/* visuals */
+.viz { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 10px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.card h3 { font-family: var(--font-display); font-stretch: 78%; font-weight: 700; font-size: 18px; margin: 0; letter-spacing: .005em; }
+.cap { font-size: 13px; color: var(--muted); margin: 2px 0 6px; max-width: 70ch; }
+.toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.toggle button { font: 500 12px var(--font-body); padding: 4px 9px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+svg.plot { width: 100%; height: auto; display: block; }
+.plot .gl { stroke: var(--grid); stroke-width: 1; }
+.plot .ax { stroke: var(--ink); stroke-width: 1.2; }
+.plot .tk { fill: var(--muted); font: 10.5px var(--font-mono); }
+.plot .al { fill: var(--ink); font: 500 11.5px var(--font-body); }
+.plot .zone { fill: var(--muted); font: 10px var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+.legend i.dot { border-top-style: dotted; border-top-width: 2.5px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--ink); border-radius: 8px; padding: 8px 11px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--font-mono); font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .v small { font-size: 12px; color: var(--muted); margin-left: 3px; }
+.tile .d { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.tile.changed { border-left-color: var(--accent); }
+.tile.changed .d { color: var(--accent); }
+/* hero sarcomere */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: center; }
+.hero svg { width: 100%; height: auto; display: block; }
+.readout { display: grid; gap: 8px; }
+.big { font-family: var(--font-mono); font-size: 34px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 14px; color: var(--muted); }
+.chip { display: inline-block; font: 600 11.5px var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.chip.asc { color: var(--t2); } .chip.pla { color: var(--myosin); } .chip.desc { color: var(--accent); }
+.readout p { margin: 0; font-size: 13px; color: var(--muted); }
+.readout p b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.sarc .z { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+.sarc .thin { fill: var(--actin); }
+.sarc .thick { fill: var(--myosin); }
+.sarc .head { stroke: var(--myosin); stroke-width: 1.6; }
+.sarc .head.on { stroke: var(--accent); stroke-width: 2; }
+.sarc .br { stroke: var(--muted); stroke-width: 1; fill: none; }
+.sarc text { fill: var(--muted); font: 11px var(--font-body); }
+.sarc text.strong { fill: var(--ink); font-weight: 600; }
+.sarc .mline { stroke: var(--muted); stroke-dasharray: 3 3; }
+.arm .bone { stroke: var(--bone); stroke-width: 13; stroke-linecap: round; fill: none; }
+.arm .joint { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.arm .tendon { stroke: var(--tendon); stroke-width: 4; stroke-linecap: round; fill: none; }
+.arm .belly { stroke: var(--accent); stroke-width: 1.4; }
+.arm .fib { stroke: var(--accent); stroke-width: 1; opacity: .8; }
+.arm .marm { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.arm text { fill: var(--muted); font: 11.5px var(--font-body); }
+.arm text.strong { fill: var(--ink); font: 600 12px var(--font-mono); }
+.arm .force { stroke: var(--ink); stroke-width: 2.2; marker-end: url(#arrow); }
+.experiments { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 6px; }
+.exp { border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; display: grid; gap: 4px; align-content: start; }
+.exp b { font-size: 14px; }
+.exp p { margin: 0; font-size: 13px; color: var(--muted); }
+.exp button { justify-self: start; margin-top: 4px; }
+.notes { columns: 2 340px; column-gap: 28px; font-size: 13px; }
+.notes h4 { font-family: var(--font-display); font-stretch: 78%; font-size: 14.5px; margin: 10px 0 3px; break-after: avoid; }
+.notes p, .notes li { margin: 0 0 6px; color: var(--ink); }
+.notes ul { padding-left: 18px; margin: 0 0 6px; }
+.refs { font-size: 12.5px; color: var(--muted); padding-left: 18px; columns: 2 360px; column-gap: 28px; }
+.refs li { margin-bottom: 4px; break-inside: avoid; }
+@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  body { padding-bottom: 52vh; }
+  aside.controls { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: 48vh; border-radius: 14px 14px 0 0; z-index: 20; box-shadow: 0 -8px 28px rgba(0,0,0,.18); padding-top: 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  aside.controls.collapsed { max-height: 48px; overflow: hidden; }
+  .drawer-toggle { display: flex; position: sticky; top: 0; z-index: 2; width: calc(100% + 28px); margin: 0 -14px; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--panel); border: 0; border-bottom: 1px solid var(--rule); color: var(--ink); font: 700 14px var(--font-body); cursor: pointer; }
+  .wrap { padding: 14px 14px 30px; }
+}
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .tile { padding: 6px 8px; } .tile .v { font-size: 16px; } .tile .k { font-size: 11px; line-height: 1.25; } .tile .d { font-size: 10px; } .hero svg { margin: 0 -8px; width: calc(100% + 16px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* endurance additions */
+:root { --o2: #d8323b; --deox: #4b1424; --lung: #f1c9c9; --musc: #e9d3cf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --o2: #ff5a63; --deox: #6b2236; --lung: #5a3a3e; --musc: #4a3633; } }
+:root[data-theme="dark"] { --o2: #ff5a63; --deox: #6b2236; --lung: #5a3a3e; --musc: #4a3633; }
+.fick svg { width: 100%; height: auto; display: block; }
+.fick .lbl { fill: var(--muted); font: 11.5px var(--font-body); }
+.fick .num { fill: var(--ink); font: 600 12.5px var(--font-mono); }
+.fick .ttl { fill: var(--ink); font: 700 13px var(--font-display); font-stretch: 78%; letter-spacing: .06em; text-transform: uppercase; }
+.eq { font-family: var(--font-mono); font-size: 13px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; line-height: 1.6; }
+.eq b { color: var(--accent); font-weight: 500; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.presets button { font: 500 12.5px var(--font-body); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+.presets button:hover { border-color: var(--ink); }
+table.races { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.races th { text-align: left; font: 600 11.5px var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-bottom: 1.5px solid var(--ink); }
+table.races td { padding: 7px 8px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+table.races td.m { font-family: var(--font-mono); }
+.split { display: flex; height: 9px; border-radius: 5px; overflow: hidden; min-width: 90px; background: var(--grid); }
+.split span:first-child { background: var(--t2); } .split span:last-child { background: var(--accent); }
+.delta.up { color: var(--myosin); } .delta.down { color: var(--accent); } .delta { font-family: var(--font-mono); font-size: 12.5px; }
+.tablewrap { overflow-x: auto; }
+.pillars svg { width: 100%; height: auto; display: block; }
+.pillars text { font: 12px var(--font-body); fill: var(--muted); }
+.pillars text.v { font: 600 13px var(--font-mono); fill: var(--ink); }
+.pillars text.h { font: 600 12.5px var(--font-body); fill: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="site-back" href="/tools/">← <b>Håvard Hamarsland</b><span>· Teaching tools</span></a>
+  
+  <header class="top">
+    <h1>Endurance performance <span>explorer</span></h1>
+    <p class="lede"><b>From heart to finish line.</b> VO2max is built from the Fick equation. Threshold and economy turn it into speed or power. Grey dashed lines show the default athlete so you can see what changed.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="controls" id="controls" aria-label="Model controls">
+      <button class="drawer-toggle" id="drawerToggle" aria-expanded="true" aria-controls="controls"><span>Controls</span><span id="drawerChevron">▾</span></button>
+      <div class="grp"><h2>Sport</h2>
+        <div class="seg" role="group" aria-label="Sport"><button id="mode-run" data-v="run">Running</button><button id="mode-bike" data-v="bike">Cycling</button></div>
+        <div class="note">Start from a profile:</div>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div id="ctlHost"></div>
+      <div class="actions"><button class="btn ghost" id="resetBtn">Reset to default athlete</button></div>
+    </aside>
+
+    <main>
+      <div class="tiles" id="tiles"></div>
+      <div class="viz">
+        <section class="card wide fick">
+          <div class="card-h"><div><h3>Oxygen from air to muscle</h3><p class="cap">Each dot is a packet of red cells. Bright red means saturated with O2, dark means it has unloaded in the muscle. Heart beats at ¼ speed.</p></div></div>
+          <div class="hero">
+            <svg id="fickSvg" viewBox="0 0 900 250" role="img" aria-label="Oxygen transport from lungs through heart to muscle"></svg>
+            <div class="readout" id="fickReadout"></div>
+          </div>
+        </section>
+
+        <section class="card pillars">
+          <div class="card-h"><div><h3>The three pillars</h3><p class="cap">Joyner &amp; Coyle's model: VO2max × fraction you can sustain = performance VO2, which economy converts to speed or power.</p></div></div>
+          <svg id="pillarSvg" viewBox="0 0 380 250" role="img" aria-label="VO2max, fractional utilisation and economy"></svg>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3 id="vo2Title">Oxygen cost of running</h3><p class="cap" id="vo2Cap">The slope is running economy. Where it meets each ceiling sets the speed at that intensity.</p></div></div>
+          <svg class="plot" id="pVO2" role="img" aria-label="Oxygen uptake versus speed"></svg>
+          <div class="legend"><span><i style="border-color:var(--ink)"></i>O2 cost</span><span><i class="dash" style="border-color:var(--base)"></i>default</span><span><i style="border-color:var(--accent)"></i>LT2</span><span><i style="border-color:var(--t2)"></i>LT1</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Blood lactate</h3><p class="cap">LT1 is drawn at 2 mmol/L and LT2 at 4 mmol/L. The heart rate at each threshold is useful for setting training zones.</p></div></div>
+          <svg class="plot" id="pLac" role="img" aria-label="Blood lactate versus speed"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>this athlete</span><span><i class="dash" style="border-color:var(--base)"></i>default</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3 id="durTitle">How long can you hold it?</h3><p class="cap">Sustainable speed falls with duration, as described by Péronnet &amp; Thibault (1989). Dots mark the races.</p></div></div>
+          <svg class="plot" id="pDur" role="img" aria-label="Sustainable speed versus duration"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>this athlete</span><span><i class="dash" style="border-color:var(--base)"></i>default</span></div>
+        </section>
+
+        <section class="card wide">
+          <div class="card-h"><div><h3 id="raceTitle">Predicted race times</h3><p class="cap">Times on a flat course with good pacing. The bar shows how much of the energy comes from aerobic (blue) and anaerobic (red) metabolism.</p></div></div>
+          <div class="tablewrap"><table class="races" id="raceTable"></table></div>
+        </section>
+
+        <section class="card wide">
+          <h3>Try this</h3>
+          <p class="cap">Each button changes one or two things from the default athlete. Predict which race gains the most before you press.</p>
+          <div class="experiments" id="experiments"></div>
+        </section>
+
+        <section class="card wide">
+          <h3>How the model works</h3>
+          <div class="notes">
+            <h4>VO2max (Fick)</h4>
+            <p>VO2max = HRmax × SVmax × (CaO2 − CvO2). Arterial O2 content is CaO2 = 1.34 × Hb × SaO2; dissolved O2 is ignored. Extraction is the fraction of CaO2 the muscle takes out at VO2max (Bassett &amp; Howley 2000).</p>
+            <p>Typical maximal stroke volumes are 128 mL (untrained), 145 mL (university runners) and 187 mL (elite runners), with maximal cardiac outputs of 21, 26 and 34 L/min (Zhou et al. 2001). HRmax falls with age as 208 − 0.7 × age (Tanaka et al. 2001).</p>
+            <h4>Altitude</h4>
+            <p>Wehrlin &amp; Hallén (2006) measured VO2max falling 6.3% per 1000 m above 300 m in endurance athletes, and the model reproduces exactly that. It does so by scaling arterial saturation alone, starting from 97%, which is the one place where the saturation shown here should not be read as a prediction: athletes also desaturate during maximal exercise, and the same study found SpO2 at exhaustion fell from 89% at 300 m to 76.5% at 2800 m. The model carries that, and the fall in maximal cardiac output at altitude, inside the one saturation term.</p>
+            <h4>Fraction of VO2max you can sustain</h4>
+            <ul>
+              <li><strong>Duration model:</strong> VO2max can be held for about 7 minutes. Beyond that, the sustainable fraction falls with the logarithm of duration (Péronnet &amp; Thibault 1989).</li>
+              <li><strong>Anchors (assumption):</strong> the slope is set so that LT2 is the intensity you can hold for about 60 minutes. LT1 is treated as an intensity you can hold for many hours, so it acts as a floor for very long events.</li>
+              <li><strong>Check:</strong> for world-class men, Péronnet &amp; Thibault estimated MAP 83.5 mL/kg/min with 83.5% sustained over the marathon. The "Elite runner" profile reproduces about 84%.</li>
+            </ul>
+            <h4>Durability</h4>
+            <p>Durability is resistance to drift during long exercise (Maunder et al. 2021). Power at the first ventilatory threshold fell by about 10% after 2 hours of cycling (Stevenson et al. 2022). In the model, the slider adds or removes loss beyond 90 minutes, levelling off over time. The size is an assumption.</p>
+            <h4>Economy and efficiency</h4>
+            <p>Running cost per km is treated as constant across speeds, typically about 200 mL O2/kg/km. Highly cushioned carbon-plate shoes lowered it by about 4% (Hoogkamer et al. 2018). Air resistance is ignored, so faster runners gain slightly more here than they would in reality.</p>
+            <p>Cycling power = VO2 × 20.9 kJ/L × gross efficiency. Gross efficiency usually falls between 18 and 23%, and did not differ between world-class and recreational cyclists (Moseley et al. 2004). Wind, hills and aerodynamics are ignored.</p>
+            <h4>Short races</h4>
+            <ul>
+              <li><strong>Oxygen uptake:</strong> rises with a 30 s time constant at the start.</li>
+              <li><strong>Anaerobic capacity:</strong> given as O2 equivalents (1 mL ≈ 20.9 J) and released over the first minute. Péronnet &amp; Thibault estimated 1658 J/kg (≈ 79 mL/kg) for world-class men.</li>
+            </ul>
+            <h4>Lactate and heart rate</h4>
+            <p>The lactate curve is illustrative. It passes through 2 and 4 mmol/L at LT1 and LT2 (fixed-concentration thresholds; see Faude et al. 2009) and reaches about 10 mmol/L at VO2max. Heart rate follows %HR reserve = %VO2 reserve (Swain &amp; Leutholtz 1997), with resting HR 50 and resting VO2 3.5 mL/kg/min. Using %VO2max instead, as is often done, would put the threshold heart rates a few beats too high.</p>
+            <h4>Not included</h4>
+            <ul>
+              <li>heat, dehydration and carbohydrate depletion as separate factors</li>
+              <li>pacing, drafting and hills</li>
+              <li>the VO2 slow component and cardiac drift</li>
+              <li>the way extraction depends on blood flow and transit time</li>
+            </ul>
+            <p>Treat absolute times as approximate. The elite runner profile lands within half a percent of the men's half marathon and marathon world records, but gets faster than the record as the races get shorter: about 2% at 10 km, 4% at 5 km and 7% at 1500 m. Shorter races lean on anaerobic capacity, pacing and running mechanics that this model only sketches. It is best for comparing what changes.</p>
+          </div>
+          <h4 style="font-family:var(--font-display);font-stretch:78%;margin:14px 0 6px">References</h4>
+          <ol class="refs">
+            <li>Arbab-Zadeh A, Perhonen M, Howden E, et al. (2014) Cardiac remodeling in response to 1 year of intensive endurance training. Circulation 130:2152–2161.</li>
+            <li>Bassett DR, Howley ET (2000) Limiting factors for maximum oxygen uptake and determinants of endurance performance. Med Sci Sports Exerc 32:70–84.</li>
+            <li>Faude O, Kindermann W, Meyer T (2009) Lactate threshold concepts: how valid are they? Sports Med 39:469–490.</li>
+            <li>Hoogkamer W, Kipp S, Frank JH, Farina EM, Luo G, Kram R (2018) A comparison of the energetic cost of running in marathon racing shoes. Sports Med 48:1009–1019.</li>
+            <li>Joyner MJ (1991) Modeling: optimal marathon performance on the basis of physiological factors. J Appl Physiol 70:683–687.</li>
+            <li>Joyner MJ, Coyle EF (2008) Endurance exercise performance: the physiology of champions. J Physiol 586:35–44.</li>
+            <li>Maunder E, Seiler S, Mildenhall MJ, Kilding AE, Plews DJ (2021) The importance of ‘durability’ in the physiological profiling of endurance athletes. Sports Med 51:1619–1628.</li>
+            <li>Moseley L, Achten J, Martin JC, Jeukendrup AE (2004) No differences in cycling efficiency between world-class and recreational cyclists. Int J Sports Med 25:374–379.</li>
+            <li>Péronnet F, Thibault G (1989) Mathematical analysis of running performance and world running records. J Appl Physiol 67:453–465.</li>
+            <li>Stevenson JD, Kilding AE, Plews DJ, Maunder E (2022) Prolonged cycling reduces power output at the moderate-to-heavy intensity transition. Eur J Appl Physiol.</li>
+            <li>Swain DP, Leutholtz BC (1997) Heart rate reserve is equivalent to %VO2 reserve, not to %VO2max. Med Sci Sports Exerc 29:410–414.</li>
+            <li>Tanaka H, Monahan KD, Seals DR (2001) Age-predicted maximal heart rate revisited. J Am Coll Cardiol 37:153–156.</li>
+            <li>Wehrlin JP, Hallén J (2006) Linear decrease in VO2max and performance with increasing altitude in endurance athletes. Eur J Appl Physiol 96:404–412.</li>
+            <li>Zhou B, Conlee RK, Jensen R, Fellingham GW, George JD, Fisher AG (2001) Stroke volume does not plateau during graded exercise in elite male distance runners. Med Sci Sports Exerc 33:1849–1854.</li>
+          </ol>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* Endurance performance model.
+   VO2max from the Fick equation; fraction of VO2max sustainable vs duration from Peronnet & Thibault (1989);
+   economy/efficiency converts O2 to speed or power (Joyner & Coyle 2008). Units: min, km, mL O2. */
+const EM = (() => {
+  const DEF = {
+    mode: 'run',
+    hrMax: 190,      // bpm
+    sv: 130,         // mL, maximal stroke volume
+    hb: 15.0,        // g/dL
+    alt: 0,          // m
+    extr: 85,        // % O2 extraction at VO2max
+    lt1: 62,         // % VO2max at LT1 (~2 mmol/L): intensity that can be held for many hours
+    lt2: 80,         // % VO2max at LT2 (~4 mmol/L): sustainable for ~60 min
+    re: 200,         // mL O2/kg/km
+    ge: 21,          // % gross efficiency (cycling)
+    mass: 70,        // kg
+    ac: 60,          // mL O2-eq/kg anaerobic capacity
+    dur: 0           // extra loss of sustainable intensity per hour beyond 90 min (0 = typical, negative = more durable)
+  };
+  const SAO2_SEA = 97, HR_REST = 50, TMAX = 7, TAU = 0.5, K_AN = 1 / 3, J_PER_ML = 20.9;
+  const RACES = [['1500 m', 1.5], ['5 km', 5], ['10 km', 10], ['Half marathon', 21.0975], ['Marathon', 42.195]];
+  const DURS = [['5 min', 5], ['20 min', 20], ['60 min', 60], ['4 hours', 240]];
+
+  // Fritsch-Carlson monotone cubic interpolation (extrapolates linearly)
+  function monotone(pts) {
+    const n = pts.length, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const dx = [], s = [];
+    for (let i = 0; i < n - 1; i++) { dx.push(xs[i + 1] - xs[i]); s.push((ys[i + 1] - ys[i]) / dx[i]); }
+    const m = [s[0]];
+    for (let i = 1; i < n - 1; i++) m.push(s[i - 1] * s[i] <= 0 ? 0 : (s[i - 1] + s[i]) / 2);
+    m.push(s[n - 2]);
+    for (let i = 0; i < n - 1; i++) { if (s[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / s[i], b = m[i + 1] / s[i], h = a * a + b * b; if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * s[i]; m[i + 1] = t * b * s[i]; } }
+    return x => {
+      if (x <= xs[0]) return ys[0] + m[0] * (x - xs[0]);
+      if (x >= xs[n - 1]) return ys[n - 1] + m[n - 1] * (x - xs[n - 1]);
+      let i = 0; while (x > xs[i + 1]) i++;
+      const h = dx[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+  function derive(p) {
+    const sao2 = SAO2_SEA * (1 - 0.063 * Math.max(0, p.alt - 300) / 1000); // Wehrlin & Hallen 2006
+    const cao2 = 1.34 * p.hb * sao2 / 100;            // mL O2 per dL
+    const avo2 = cao2 * p.extr / 100;                  // mL/dL
+    const cvo2 = cao2 - avo2;
+    const q = p.hrMax * p.sv / 1000;                   // L/min
+    const vo2L = q * avo2 / 100;                       // L/min
+    const vo2 = vo2L * 1000 / p.mass;                  // mL/kg/min
+    const f60 = p.lt2 / 100;
+    const E = (1 - f60) / Math.log(60 / TMAX);         // Peronnet & Thibault endurance index
+    const lt1 = Math.min(p.lt1, p.lt2 - 5) / 100;
+    // lactate: smooth monotone curve through baseline, LT1 (2 mmol/L), LT2 (4 mmol/L) and ~10 mmol/L at VO2max
+    const lacPts = [[Math.min(0.25, lt1 - 0.1), Math.log(0.08)], [lt1, 0], [f60, Math.log(3)], [1.0, Math.log(9)]];
+    return { sao2, cao2, avo2, cvo2, q, vo2L, vo2, f60, E, lt1, lacSpline: monotone(lacPts) };
+  }
+  function frac(T, p, d) {                             // fraction of VO2max sustainable for T minutes
+    let f = T <= TMAX ? 1 : 1 - d.E * Math.log(T / TMAX);
+    f = Math.max(f, d.lt1);                            // LT1 can be held for many hours
+    // durability beyond 90 min: loss grows with time but levels off (max 2.5 x the hourly rate)
+    if (T > 90) f *= 1 - (p.dur / 100) * 2.5 * (1 - Math.exp(-(T - 90) / 150));
+    return Math.max(0.3, f);
+  }
+  function o2Available(T, p, d) {                      // mL O2(-eq) per kg over T minutes
+    const f = frac(T, p, d);
+    const kin = 1 - (TAU / T) * (1 - Math.exp(-T / TAU));
+    const aer = d.vo2 * f * kin * T;
+    const anF = T <= TMAX ? 1 : Math.max(0, 1 - d.E * Math.log(T / TMAX));
+    const an = p.ac * anF * (1 - Math.exp(-T / K_AN));
+    return { aer, an, tot: aer + an, f };
+  }
+  const speedAt = (x, p, d) => x * d.vo2 / p.re * 60;                       // km/h at fraction x of VO2max
+  const powerAt = (x, p, d) => x * d.vo2L * J_PER_ML / 60 * 1000 * p.ge / 100; // W
+  const outAt = (x, p, d) => p.mode === 'run' ? speedAt(x, p, d) : powerAt(x, p, d);
+  // Swain & Leutholtz (1997): %HR reserve tracks %VO2 reserve, not %VO2max
+  const VO2_REST = 3.5;                                // mL/kg/min, one MET
+  const hrAt = (x, p, d) => {
+    const r = (x * d.vo2 - VO2_REST) / Math.max(0.1, d.vo2 - VO2_REST);
+    return HR_REST + (p.hrMax - HR_REST) * Math.min(1, Math.max(0, r));
+  };
+  const lactate = (x, d) => 1 + Math.exp(d.lacSpline(x));
+  function raceTime(km, p, d) {                        // minutes
+    let lo = 0.5, hi = 3000;
+    for (let i = 0; i < 80; i++) { const mid = Math.sqrt(lo * hi); if (o2Available(mid, p, d).tot / p.re >= km) hi = mid; else lo = mid; }
+    return hi;
+  }
+  function powerFor(T, p, d) { const o = o2Available(T, p, d); return o.tot * p.mass / T / 1000 * J_PER_ML / 60 * 1000 * p.ge / 100; }
+
+  function compute(p) {
+    const d = derive(p);
+    const out = { d };
+    out.vVO2 = speedAt(1, p, d); out.pVO2 = powerAt(1, p, d);
+    out.thr = outAt(d.f60, p, d); out.thr1 = outAt(d.lt1, p, d);
+    out.hrLT2 = hrAt(d.f60, p, d); out.hrLT1 = hrAt(d.lt1, p, d);
+    // VO2 and lactate vs output
+    out.vo2Line = []; out.lacCurve = [];
+    for (let x = 0.3; x <= 1.0001; x += 0.01) { const o = outAt(x, p, d); out.vo2Line.push([o, x * d.vo2]); out.lacCurve.push([o, lactate(x, d)]); }
+    // duration curve
+    out.durCurve = [];
+    for (let lg = 0; lg <= Math.log10(360) + 1e-9; lg += 0.02) {
+      const T = Math.pow(10, lg), o = o2Available(T, p, d);
+      const val = p.mode === 'run' ? o.tot / p.re / T * 60 : powerFor(T, p, d);
+      out.durCurve.push([T, val, o.f]);
+    }
+    if (p.mode === 'run') {
+      out.rows = RACES.map(([name, km]) => { const T = raceTime(km, p, d), o = o2Available(T, p, d);
+        return { name, km, T, pace: T / km, speed: km / T * 60, f: o.f, aerPct: 100 * o.aer / o.tot }; });
+    } else {
+      out.rows = DURS.map(([name, T]) => { const o = o2Available(T, p, d), P = powerFor(T, p, d);
+        return { name, T, P, wkg: P / p.mass, f: o.f, aerPct: 100 * o.aer / o.tot }; });
+    }
+    return out;
+  }
+  return { DEF, compute, derive, frac, o2Available, raceTime, powerFor, RACES, DURS, HR_REST, TMAX, J_PER_ML };
+})();
+if (typeof module !== 'undefined') module.exports = EM;
+
+</script>
+<script>
+(() => {
+'use strict';
+const clone = o => JSON.parse(JSON.stringify(o));
+const DEF = EM.DEF;
+let S = clone(DEF);
+let cur = null, base = null, baseMode = null;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 0) => (v == null || !isFinite(v)) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const hms = m => { const s = Math.round(m * 60); const h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+  return h ? `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`; };
+const pace = m => { const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const run = () => S.mode === 'run';
+
+// ---------- profiles ----------
+const PRESETS = [
+  ['Untrained', { hrMax: 195, sv: 110, hb: 14.5, extr: 78, lt1: 52, lt2: 70, re: 215, ge: 19.5, mass: 78, ac: 45, dur: 2, alt: 0 }],
+  ['Default athlete', {}],
+  ['Elite runner', { hrMax: 185, sv: 150, hb: 15.5, extr: 87.5, mass: 58, lt1: 76, lt2: 88, re: 205, ac: 79, dur: -1, alt: 0 }],
+  ['Elite cyclist', { hrMax: 190, sv: 185, hb: 15.5, extr: 88, mass: 70, lt1: 76, lt2: 88, ge: 22, ac: 79, dur: -1, alt: 0, mode: 'bike' }]
+];
+// ---------- controls ----------
+const CTRL = [
+  ['Heart', [
+    { id: 'hrMax', label: 'Max heart rate', min: 150, max: 210, step: 1, out: v => v + ' bpm', note: () => `Typical for age ${fmt(Math.max(0, (208 - S.hrMax) / 0.7))} (208 − 0.7 × age)` },
+    { id: 'sv', label: 'Max stroke volume', min: 80, max: 220, step: 1, out: v => v + ' mL', note: () => `Cardiac output ${fmt(cur ? cur.d.q : 0, 1)} L/min. Untrained ≈ 128, elite runners ≈ 187 mL` }
+  ]],
+  ['Blood', [
+    { id: 'hb', label: 'Haemoglobin', min: 11, max: 19, step: 0.1, out: v => fmt(v, 1) + ' g/dL', note: () => `Arterial O2 content ${fmt(cur ? cur.d.cao2 : 0, 1)} mL/dL` },
+    { id: 'alt', label: 'Altitude', min: 0, max: 4000, step: 50, out: v => fmt(v) + ' m', note: () => `Arterial saturation ≈ ${fmt(cur ? cur.d.sao2 : 0)}%. VO2max falls ~6% per 1000 m` }
+  ]],
+  ['Muscle', [
+    { id: 'extr', label: 'O2 extraction at max', min: 60, max: 92, step: 0.5, out: v => fmt(v, 1) + ' %', note: () => `a–vO2 difference ${fmt(cur ? cur.d.avo2 : 0, 1)} mL/dL (capillaries, mitochondria)` },
+    { id: 'lt2', label: 'LT2 (threshold)', min: 55, max: 95, step: 1, out: v => v + ' % VO2max', note: () => 'About what you can hold for an hour' },
+    { id: 'lt1', label: 'LT1 (aerobic threshold)', min: 40, max: 85, step: 1, out: v => v + ' % VO2max', note: () => 'About what you can hold for many hours' }
+  ]],
+  ['Economy', [
+    { id: 're', label: 'Running economy', min: 160, max: 260, step: 1, out: v => v + ' mL/kg/km', show: () => run(), note: () => 'Lower is better. Super shoes ≈ −4%' },
+    { id: 'ge', label: 'Gross efficiency', min: 16, max: 26, step: 0.5, out: v => fmt(v, 1) + ' %', show: () => !run(), note: () => 'Typical 18–23%' }
+  ]],
+  ['Body', [
+    { id: 'mass', label: 'Body mass', min: 45, max: 110, step: 1, out: v => v + ' kg', note: () => `VO2max ${fmt(cur ? cur.d.vo2 : 0, 1)} mL/kg/min (${fmt(cur ? cur.d.vo2L : 0, 2)} L/min)` }
+  ]],
+  ['Short and long events', [
+    { id: 'ac', label: 'Anaerobic capacity', min: 20, max: 100, step: 1, out: v => v + ' mL O2-eq/kg', note: () => 'Matters most in races under ~10 min' },
+    { id: 'dur', label: 'Durability', min: -2, max: 8, step: 0.5, out: v => (v > 0 ? '+' : '') + fmt(v, 1) + ' %/h', note: () => S.dur === 0 ? 'Typical. Positive = extra drift after 90 min' : S.dur > 0 ? 'Poorer than typical: extra loss after 90 min' : 'Better than typical: less drift after 90 min' }
+  ]]
+];
+function buildControls() {
+  const host = $('ctlHost'); host.innerHTML = '';
+  CTRL.forEach(([g, items]) => {
+    const grp = document.createElement('div'); grp.className = 'grp'; grp.innerHTML = `<h2>${g}</h2>`;
+    items.forEach(c => {
+      const d = document.createElement('div'); d.className = 'ctl'; d.id = 'w-' + c.id;
+      d.innerHTML = `<div class="row"><label for="s-${c.id}">${c.label}</label><output id="o-${c.id}" for="s-${c.id}"></output></div>
+        <input type="range" id="s-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"><div class="note" id="n-${c.id}"></div>`;
+      const inp = d.querySelector('input');
+      inp.addEventListener('input', () => { S[c.id] = +inp.value; keepThresholds(c.id); update(); });
+      grp.appendChild(d);
+    });
+    host.appendChild(grp);
+  });
+  const ph = $('presets');
+  PRESETS.forEach(([name, set], i) => { const b = document.createElement('button'); b.textContent = name; b.id = 'preset-' + i;
+    b.addEventListener('click', () => { const m = S.mode; S = Object.assign(clone(DEF), clone(set)); if (!set.mode) S.mode = m; update(); }); ph.appendChild(b); });
+  ['run', 'bike'].forEach(v => $('mode-' + v).addEventListener('click', () => { S.mode = v; update(); }));
+}
+function keepThresholds(id) {
+  if (id === 'lt2' && S.lt1 > S.lt2 - 5) S.lt1 = S.lt2 - 5;
+  if (id === 'lt1' && S.lt1 > S.lt2 - 5) S.lt2 = Math.min(95, S.lt1 + 5);
+}
+function sync() {
+  ['run', 'bike'].forEach(v => $('mode-' + v).setAttribute('aria-pressed', S.mode === v));
+  CTRL.forEach(([, items]) => items.forEach(c => {
+    const inp = $('s-' + c.id); if (+inp.value !== S[c.id]) inp.value = S[c.id];
+    $('o-' + c.id).textContent = c.out(S[c.id]);
+    $('n-' + c.id).textContent = c.note ? c.note() : '';
+    $('w-' + c.id).style.display = c.show && !c.show() ? 'none' : '';
+  }));
+}
+
+// ---------- plotting (shared with the muscle explorer, plus log x) ----------
+function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p; return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * p; }
+function ticks(lo, hi, n = 5) { const s = niceStep(hi - lo, n), out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + s * 1e-6; v += s) out.push(+v.toFixed(10)); return out; }
+function niceMax(v) { if (v <= 0) return 1; const s = niceStep(v, 5); return Math.ceil(v * 1.06 / s) * s; }
+function plot(svg, o) {
+  const W = 380, H = o.h || 240, m = { l: 50, r: 14, t: 14, b: 38 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const [x0, x1] = o.x, [y0, y1] = o.y;
+  const tx = v => o.xlog ? Math.log10(v) : v;
+  const sx = v => m.l + (tx(v) - tx(x0)) / (tx(x1) - tx(x0)) * (W - m.l - m.r);
+  const sy = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  let s = '';
+  (o.bands || []).forEach(b => { s += `<rect x="${sx(b[0])}" y="${m.t}" width="${Math.max(0, sx(b[1]) - sx(b[0]))}" height="${H - m.t - m.b}" fill="${b[2]}" opacity="${b[3] || .08}"/>`;
+    if (b[4]) s += `<text class="zone" x="${(sx(b[0]) + sx(b[1])) / 2}" y="${m.t + 11}" text-anchor="middle">${b[4]}</text>`; });
+  (o.xticks || ticks(x0, x1, o.xt || 6)).forEach(v => { s += `<line class="gl" x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${sx(v)}" y="${H - m.b + 14}" text-anchor="middle">${o.xf ? o.xf(v) : v}</text>`; });
+  ticks(y0, y1, o.yt || 5).forEach(v => { s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${m.l - 6}" y="${sy(v) + 3.5}" text-anchor="end">${o.yf ? o.yf(v) : v}</text>`; });
+  s += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/><line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}"/>`;
+  s += `<text class="al" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${o.xl}</text>`;
+  s += `<text class="al" transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  const clipId = 'c' + svg.id;
+  s += `<defs><clipPath id="${clipId}"><rect x="${m.l}" y="${m.t - 2}" width="${W - m.l - m.r}" height="${H - m.t - m.b + 2}"/></clipPath></defs><g clip-path="url(#${clipId})">`;
+  (o.hlines || []).forEach(h => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(h[0])}" y2="${sy(h[0])}" stroke="${h[1]}" stroke-width="${h[3] || 1.4}" ${h[2] ? `stroke-dasharray="${h[2]}"` : ''}/>`;
+    if (h[4]) s += o.hlRight ? `<text class="tk" x="${W - m.r - 4}" y="${sy(h[0]) - 4}" text-anchor="end" style="fill:${h[1]}">${h[4]}</text>` : `<text class="tk" x="${m.l + 4}" y="${sy(h[0]) - 4}" style="fill:${h[1]}">${h[4]}</text>`; });
+  (o.series || []).forEach(se => {
+    if (!se.pts || se.pts.length < 2) return;
+    let d = ''; se.pts.forEach((p, i) => { d += (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); });
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2.2}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round" opacity="${se.op || 1}"/>`;
+  });
+  s += '</g>';
+  (o.vlines || []).forEach(v => { s += `<line x1="${sx(v[0])}" x2="${sx(v[0])}" y1="${m.t}" y2="${H - m.b}" stroke="${v[1]}" stroke-width="1" stroke-dasharray="3 3"/>`; });
+  (o.marks || []).forEach(k => {
+    const X = sx(k.x), Y = sy(k.y);
+    s += `<circle cx="${X}" cy="${Y}" r="${k.r || 4.5}" fill="${k.hollow ? 'var(--panel)' : k.c}" stroke="${k.c}" stroke-width="2"/>`;
+    if (k.label) s += `<text class="tk" x="${X + (k.dx ?? 7)}" y="${Y + (k.dy ?? -7)}" text-anchor="${k.anchor || 'start'}" style="fill:var(--ink)">${k.label}</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+// ---------- tiles ----------
+function tiles() {
+  const c = cur, b = base;
+  const T = run() ? [
+    ['VO2max', 'mL/kg/min', x => x.d.vo2, 1, x => `${fmt(x.d.vo2L, 2)} L/min`],
+    ['Max cardiac output', 'L/min', x => x.d.q, 1],
+    ['a–vO2 difference', 'mL/dL', x => x.d.avo2, 1],
+    ['Speed at VO2max', 'km/h', x => x.vVO2, 1],
+    ['Threshold speed', 'km/h', x => x.thr, 1, x => `HR ${fmt(x.hrLT2)}`],
+    ['10 km time', '', x => x.rows[2].T, 0, null, true]
+  ] : [
+    ['VO2max', 'mL/kg/min', x => x.d.vo2, 1, x => `${fmt(x.d.vo2L, 2)} L/min`],
+    ['Max cardiac output', 'L/min', x => x.d.q, 1],
+    ['a–vO2 difference', 'mL/dL', x => x.d.avo2, 1],
+    ['Power at VO2max', 'W', x => x.pVO2, 0],
+    ['Threshold power', 'W', x => x.thr, 0, x => `HR ${fmt(x.hrLT2)}`],
+    ['60-min power', 'W/kg', x => x.rows[2].wkg, 2, x => `${fmt(x.rows[2].P)} W`]
+  ];
+  let h = '';
+  T.forEach(([label, unit, f, d, extra, isTime]) => {
+    const v = f(c), bv = f(b);
+    const rel = bv ? (v - bv) / Math.abs(bv) * 100 : 0;
+    const changed = Math.abs(rel) >= 0.3;
+    let dTxt;
+    if (isTime) { const dt = v - bv; dTxt = changed ? `${dt < 0 ? '▼ ' : '▲ '}${hms(Math.abs(dt))} vs default` : 'default'; }
+    else dTxt = changed ? `${rel > 0 ? '▲' : '▼'} ${fmt(Math.abs(rel), 1)}% vs default` : 'default';
+    h += `<div class="tile${changed ? ' changed' : ''}"><div class="k">${label}</div><div class="v">${isTime ? hms(v) : fmt(v, d)}<small>${unit}</small></div><div class="d">${extra ? extra(c) + ' · ' : ''}${dTxt}</div></div>`;
+  });
+  $('tiles').innerHTML = h;
+}
+
+// ---------- Fick hero ----------
+const SEG = ['M110 125 L175 125', 'M175 125 L295 125 C325 125 325 55 365 55 L640 55 C680 55 680 125 705 125', 'M705 125 L805 125',
+  'M805 125 C850 125 850 205 805 205 L135 205 C75 205 70 125 110 125'];
+let segLen = null, loopPath = null, loopLen = 0, dotS = [], lastT = null;
+function satColor(sat) { // sat 0..1 -> deoxygenated to oxygenated red
+  const a = [75, 20, 36], b = [216, 50, 59]; const k = Math.max(0, Math.min(1, sat));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+}
+function buildFick() {
+  const svg = $('fickSvg');
+  svg.innerHTML = `<g id="fStatic"></g><path id="loop" d="${SEG.join(' ').replace(/ M/g, ' L').replace(/^L/, 'M')}" fill="none" stroke="var(--rule)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g id="fDots"></g><g id="fHeart"></g><g id="fLabels"></g>`;
+  loopPath = $('loop');
+  const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); svg.appendChild(tmp);
+  segLen = SEG.map(d => { tmp.setAttribute('d', d); return tmp.getTotalLength(); }); tmp.remove();
+  loopLen = loopPath.getTotalLength();
+}
+function satAt(s, c) {
+  const [a, b, m] = [segLen[0], segLen[0] + segLen[1], segLen[0] + segLen[1] + segLen[2]];
+  const sa = c.d.sao2 / 100, sv = sa * (1 - S.extr / 100);
+  if (s < a) return sv + (sa - sv) * (s / a);
+  if (s < b) return sa;
+  if (s < m) return sa + (sv - sa) * ((s - b) / segLen[2]);
+  return sv;
+}
+function drawFickStatic(c) {
+  const g = $('fStatic');
+  let s = '';
+  // lungs
+  s += `<ellipse cx="118" cy="125" rx="38" ry="58" fill="var(--lung)"/><ellipse cx="170" cy="125" rx="34" ry="54" fill="var(--lung)"/>`;
+  s += `<text class="ttl" x="40" y="36">Lungs</text>`;
+  s += `<text class="lbl" x="40" y="236">${S.alt > 0 ? `Altitude ${fmt(S.alt)} m · ` : ''}SaO2 ${fmt(c.d.sao2)}%</text>`;
+  // muscle
+  s += `<rect x="690" y="88" width="130" height="74" rx="14" fill="var(--musc)"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="700" x2="810" y1="${96 + i * 12}" y2="${96 + i * 12}" stroke="var(--accent)" stroke-opacity=".18" stroke-width="5"/>`;
+  const nMito = Math.round(6 + (S.extr - 60) / 32 * 16);
+  for (let i = 0; i < nMito; i++) { const x = 702 + (i * 37) % 108, y = 96 + ((i * 23) % 58); s += `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="2.6" fill="var(--myosin)" opacity=".85"/>`; }
+  s += `<text class="ttl" x="690" y="36">Muscle</text>`;
+  s += `<text class="lbl" x="690" y="184">Extracts ${fmt(S.extr)}% of the O2</text>`;
+  s += `<text class="ttl" x="215" y="36">Heart</text>`;
+  g.innerHTML = s;
+  const L = $('fLabels');
+  L.innerHTML = `<text class="lbl" x="390" y="44">Arterial blood</text><text class="num" x="490" y="44">${fmt(c.d.cao2, 1)} mL O2/dL</text>
+    <text class="lbl" x="390" y="228">Venous blood</text><text class="num" x="490" y="228">${fmt(c.d.cvo2, 1)} mL O2/dL</text>
+    <text class="num" x="215" y="54">${S.hrMax} bpm × ${S.sv} mL</text><text class="lbl" x="215" y="70">= ${fmt(c.d.q, 1)} L/min cardiac output</text>`;
+  const nDots = Math.round(S.hb * 2.4);
+  if (dotS.length !== nDots) dotS = Array.from({ length: nDots }, (_, i) => i / nDots * loopLen);
+}
+function drawFickFrame(ts) {
+  if (!cur || !loopPath) return;
+  const dt = lastT == null ? 0 : Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
+  const speed = cur.d.q * 5.5; // px/s
+  let s = '';
+  for (let i = 0; i < dotS.length; i++) {
+    dotS[i] = (dotS[i] + speed * dt) % loopLen;
+    const p = loopPath.getPointAtLength(dotS[i]);
+    s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${satColor(satAt(dotS[i], cur))}"/>`;
+  }
+  $('fDots').innerHTML = s;
+  // heart: size from stroke volume, beat at a quarter of HRmax
+  const beat = (ts / 1000) * (S.hrMax / 60) / 4, ph = beat - Math.floor(beat);
+  const pulse = ph < 0.18 ? Math.sin(ph / 0.18 * Math.PI) : 0;
+  const sc = (0.75 + 0.45 * Math.sqrt(S.sv / 130)) * (1 + 0.1 * pulse);
+  $('fHeart').innerHTML = `<g transform="translate(258 122) scale(${sc.toFixed(3)})"><path d="M0 18 C-30 -2 -26 -26 -10 -26 C-3 -26 0 -20 0 -16 C0 -20 3 -26 10 -26 C26 -26 30 -2 0 18Z" fill="var(--o2)" stroke="var(--ink)" stroke-width="1.2"/></g>`;
+}
+function fickReadout(c) {
+  $('fickReadout').innerHTML = `<div class="big">${fmt(c.d.vo2, 1)}<small> mL/kg/min</small></div>
+    <p>VO2max ${fmt(c.d.vo2L, 2)} L/min for ${S.mass} kg</p>
+    <div class="eq">VO2max = Q × (CaO2 − CvO2)<br>= <b>${fmt(c.d.q, 1)}</b> L/min × (<b>${fmt(c.d.cao2, 1)}</b> − <b>${fmt(c.d.cvo2, 1)}</b>) mL/dL</div>
+    <p>Hb ${fmt(S.hb, 1)} g/dL carries 1.34 mL O2 per gram at ${fmt(c.d.sao2)}% saturation.</p>`;
+}
+
+// ---------- pillars ----------
+function pillars(c, b) {
+  const svg = $('pillarSvg');
+  const rows = run() ? [
+    ['VO2max', c.d.vo2, b.d.vo2, 'mL/kg/min', 1],
+    [`× LT2 ${S.lt2}% = threshold VO2`, c.d.vo2 * c.d.f60, b.d.vo2 * b.d.f60, 'mL/kg/min', 1],
+    [`÷ economy ${S.re} mL/kg/km = threshold speed`, c.thr, b.thr, 'km/h', 1]
+  ] : [
+    ['VO2max', c.d.vo2L, b.d.vo2L, 'L/min', 2],
+    [`× LT2 ${S.lt2}% = threshold VO2`, c.d.vo2L * c.d.f60, b.d.vo2L * b.d.f60, 'L/min', 2],
+    [`× efficiency ${fmt(S.ge, 1)}% = threshold power`, c.thr, b.thr, 'W', 0]
+  ];
+  const maxO2 = Math.max(rows[0][1], rows[0][2]) * 1.12, maxOut = Math.max(rows[2][1], rows[2][2]) * 1.12;
+  const x0 = 14, w = 230;
+  let s = '';
+  rows.forEach(([label, v, bv, unit, d], i) => {
+    const mx = i === 2 ? maxOut : maxO2;
+    const y = 24 + i * 76;
+    s += `<text class="h" x="${x0}" y="${y}">${label}</text>`;
+    s += `<rect x="${x0}" y="${y + 9}" width="${w * bv / mx}" height="26" rx="4" fill="none" stroke="var(--base)" stroke-dasharray="4 3"/>`;
+    s += `<rect x="${x0}" y="${y + 13}" width="${Math.max(2, w * v / mx)}" height="18" rx="3" fill="${i === 2 ? 'var(--accent)' : 'var(--t2)'}" opacity="${i === 1 ? .75 : .95}"/>`;
+    s += `<text class="v" x="${x0 + Math.max(w * v / mx, w * bv / mx) + 8}" y="${y + 27}">${fmt(v, d)} <tspan style="font-weight:400;fill:var(--muted)">${unit}</tspan></text>`;
+    if (i < 2) s += `<path d="M${x0 + 10} ${y + 40} v12" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#pa)"/>`;
+  });
+  s = `<defs><marker id="pa" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L5 10L10 0z" fill="var(--muted)"/></marker></defs>` + s;
+  svg.innerHTML = s;
+}
+
+// ---------- plots ----------
+function plots(c, b) {
+  const unit = run() ? 'Speed (km/h)' : 'Power (W)';
+  // VO2 vs output
+  const xmax = niceMax(Math.max(c.vVO2 * (run() ? 1 : 0) + c.pVO2 * (run() ? 0 : 1), run() ? b.vVO2 : b.pVO2) * 1.05);
+  const xMinO = run() ? 6 : 50;
+  const ext = (line) => { const pts = line.slice(); const [x1, y1] = pts[pts.length - 1], [xa, ya] = pts[0]; const sl = (y1 - ya) / (x1 - xa);
+    return [[xMinO, ya + sl * (xMinO - xa)], ...pts, [xmax, y1 + sl * (xmax - x1)]]; };
+  const ymax = niceMax(Math.max(c.d.vo2, b.d.vo2) * 1.08);
+  $('vo2Title').textContent = run() ? 'Oxygen cost of running' : 'Oxygen cost of cycling';
+  $('vo2Cap').textContent = run() ? 'The slope is running economy. Where it meets each ceiling sets the speed at that intensity.' : 'The slope is set by gross efficiency. Where it meets each ceiling sets the power at that intensity.';
+  plot($('pVO2'), { x: [xMinO, xmax], y: [0, ymax], xl: unit, yl: 'O2 uptake (mL/kg/min)',
+    hlines: [[c.d.vo2, 'var(--ink)', '', 1.6, 'VO2max'], [c.d.vo2 * c.d.f60, 'var(--accent)', '5 4', 1.4, 'LT2'], [c.d.vo2 * c.d.lt1, 'var(--t2)', '5 4', 1.4, 'LT1']],
+    series: [{ pts: ext(b.vo2Line), c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: ext(c.vo2Line), c: 'var(--ink)', w: 2.4 }],
+    marks: [{ x: run() ? c.vVO2 : c.pVO2, y: c.d.vo2, c: 'var(--ink)', label: fmt(run() ? c.vVO2 : c.pVO2, run() ? 1 : 0), anchor: 'end', dx: -7 },
+            { x: c.thr, y: c.d.vo2 * c.d.f60, c: 'var(--accent)', label: fmt(c.thr, run() ? 1 : 0), anchor: 'end', dx: -7 },
+            { x: c.thr1, y: c.d.vo2 * c.d.lt1, c: 'var(--t2)', label: fmt(c.thr1, run() ? 1 : 0), anchor: 'end', dx: -7 }] });
+  // lactate
+  const lacMax = 12;
+  plot($('pLac'), { x: [xMinO, xmax], y: [0, lacMax], xl: unit, yl: 'Blood lactate (mmol/L)', hlRight: true,
+    hlines: [[2, 'var(--t2)', '3 3', 1, '2 mmol/L'], [4, 'var(--accent)', '3 3', 1, '4 mmol/L']],
+    series: [{ pts: b.lacCurve, c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: c.lacCurve, c: 'var(--accent)', w: 2.6 }],
+    marks: [{ x: c.thr1, y: 2, c: 'var(--t2)', label: `LT1 · HR ${fmt(c.hrLT1)}`, anchor: 'end', dx: -8, dy: -8 },
+            { x: c.thr, y: 4, c: 'var(--accent)', label: `LT2 · HR ${fmt(c.hrLT2)}`, anchor: 'end', dx: -8, dy: -8 }] });
+  // duration curve
+  const dmax = niceMax(Math.max(...c.durCurve.map(p => p[1]), ...b.durCurve.map(p => p[1])));
+  const dmin = Math.max(0, Math.floor(Math.min(...c.durCurve.map(p => p[1]), ...b.durCurve.map(p => p[1])) * 0.9 / 2) * 2);
+  $('durTitle').textContent = run() ? 'How long can you hold it?' : 'Power–duration curve';
+  const marks = run() ? c.rows.map(r => ({ x: r.T, y: r.speed, c: 'var(--accent)', label: r.name.replace('Half marathon', 'Half').replace('Marathon', 'Mar.'), dx: 6, dy: -7 }))
+    : c.rows.map(r => ({ x: r.T, y: r.P, c: 'var(--accent)', label: r.name, dx: 6, dy: -7 }));
+  plot($('pDur'), { x: [1, 360], y: [dmin, dmax], xlog: true, xticks: [1, 2, 5, 10, 20, 60, 120, 240], xf: v => v >= 60 ? (v / 60) + ' h' : String(v),
+    xl: 'Duration (min, log scale)', yl: run() ? 'Sustainable speed (km/h)' : 'Sustainable power (W)',
+    series: [{ pts: b.durCurve.map(p => [p[0], p[1]]), c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: c.durCurve.map(p => [p[0], p[1]]), c: 'var(--accent)', w: 2.6 }], marks });
+}
+function table(c, b) {
+  $('raceTitle').textContent = run() ? 'Predicted race times' : 'Predicted best average power';
+  let h;
+  if (run()) {
+    h = `<thead><tr><th>Race</th><th>Time</th><th>Pace /km</th><th>% VO2max</th><th>Energy split</th><th>vs default</th></tr></thead><tbody>`;
+    c.rows.forEach((r, i) => { const dt = r.T - b.rows[i].T; const cls = Math.abs(dt) < 1 / 120 ? '' : dt < 0 ? 'up' : 'down';
+      h += `<tr><td>${r.name}</td><td class="m">${hms(r.T)}</td><td class="m">${pace(r.pace)}</td><td class="m">${fmt(r.f * 100)}%</td>
+        <td><div class="split" title="${fmt(r.aerPct)}% aerobic"><span style="width:${r.aerPct}%"></span><span style="width:${100 - r.aerPct}%"></span></div></td>
+        <td class="delta ${cls}">${cls ? (dt < 0 ? '−' : '+') + hms(Math.abs(dt)) : '–'}</td></tr>`; });
+  } else {
+    h = `<thead><tr><th>Duration</th><th>Power</th><th>W/kg</th><th>% VO2max</th><th>Energy split</th><th>vs default</th></tr></thead><tbody>`;
+    c.rows.forEach((r, i) => { const dp = (r.P - b.rows[i].P) / b.rows[i].P * 100; const cls = Math.abs(dp) < 0.3 ? '' : dp > 0 ? 'up' : 'down';
+      h += `<tr><td>${r.name}</td><td class="m">${fmt(r.P)} W</td><td class="m">${fmt(r.wkg, 2)}</td><td class="m">${fmt(r.f * 100)}%</td>
+        <td><div class="split" title="${fmt(r.aerPct)}% aerobic"><span style="width:${r.aerPct}%"></span><span style="width:${100 - r.aerPct}%"></span></div></td>
+        <td class="delta ${cls}">${cls ? (dp > 0 ? '+' : '−') + fmt(Math.abs(dp), 1) + '%' : '–'}</td></tr>`; });
+  }
+  $('raceTable').innerHTML = h + '</tbody>';
+}
+
+// ---------- experiments ----------
+const EXPS = [
+  ['A year of endurance training', 'One year of hard training raised VO2max in sedentary adults mostly through a bigger heart (Arbab-Zadeh et al. 2014). Here stroke volume, extraction and both thresholds rise a little. Which pillar moved the most?', { sv: 150, extr: 87, lt2: 84, lt1: 66 }],
+  ['Race at altitude', '2000 m above sea level. Every race slows, but by the same percentage?', { alt: 2000 }],
+  ['More haemoglobin', 'Hb from 15 to 16.5 g/dL, as with altitude training or illegal doping. Compare with the stroke volume experiment.', { hb: 16.5 }],
+  ['Super shoes', 'Running economy 4% better. Does it help the 1500 m as much as the marathon?', { re: 192, mode: 'run' }],
+  ['Same VO2max, higher threshold', 'LT2 from 80 to 88%, LT1 from 62 to 70%. VO2max does not change. Look at the long races.', { lt2: 88, lt1: 70 }],
+  ['Lose 5 kg', 'Running: cost per kg stays the same, so VO2max per kg rises. Then switch to cycling: watts stay, W/kg rises.', { mass: 65 }],
+  ['Turning 60', 'HRmax falls to 166 (208 − 0.7 × 60). Nothing else changes. Which tile moves first?', { hrMax: 166 }],
+  ['Poor durability', 'Extra drift of 6% per hour after 90 min. The 10 km is untouched. What about the marathon?', { dur: 6 }]
+];
+function buildExps() {
+  const host = $('experiments');
+  EXPS.forEach(([t, p, set], i) => {
+    const d = document.createElement('div'); d.className = 'exp';
+    d.innerHTML = `<b>${t}</b><p>${p}</p><button class="btn ghost" id="exp-${i}">Set up</button>`;
+    d.querySelector('button').addEventListener('click', () => { const m = S.mode; S = Object.assign(clone(DEF), clone(set)); if (!set.mode) S.mode = m; update();
+      document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    host.appendChild(d);
+  });
+}
+
+// ---------- update loop ----------
+let pending = null;
+function update() {
+  if (pending) cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => {
+    pending = null;
+    if (baseMode !== S.mode) { base = EM.compute(Object.assign(clone(DEF), { mode: S.mode })); baseMode = S.mode; }
+    cur = EM.compute(S);
+    sync(); tiles(); drawFickStatic(cur); fickReadout(cur); pillars(cur, base); plots(cur, base); table(cur, base);
+    try { window.claude?.hot?.snapshot?.(() => ({ S })); } catch (e) {}
+  });
+}
+function frame(ts) { drawFickFrame(ts); requestAnimationFrame(frame); }
+$('resetBtn').addEventListener('click', () => { const m = S.mode; S = clone(DEF); S.mode = m; update(); });
+$('drawerToggle').addEventListener('click', () => { const c = $('controls'), col = c.classList.toggle('collapsed');
+  $('drawerToggle').setAttribute('aria-expanded', !col); $('drawerChevron').textContent = col ? '▴' : '▾'; });
+const start = data => { if (data && data.S) S = Object.assign(clone(DEF), data.S);
+  buildControls(); buildExps(); buildFick(); update(); requestAnimationFrame(frame); };
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
