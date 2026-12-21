@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscle Mechanics Explorer</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+.site-back { display: inline-flex; align-items: center; gap: 7px; font: 500 13px var(--font-body);
+  color: var(--muted); text-decoration: none; padding: 6px 0; margin-bottom: 2px; }
+.site-back:hover { color: var(--accent); }
+.site-back b { font-weight: 700; color: var(--ink); }
+.wip-note { font: 13px var(--font-body); color: var(--muted); line-height: 1.5;
+  border-left: 3px solid var(--accent); padding: 8px 0 8px 12px; margin: 14px 0 0; max-width: 90ch; }
+.wip-note b { color: var(--ink); font-weight: 700; }
+</style>
+<style>
+/* Layout idea: a physiology bench. Controls on the left like an amplifier rack, recordings on chart paper to the right. */
+:root {
+  --paper: #eef0ec;
+  --panel: #fbfbf9;
+  --ink: #1a2028;
+  --muted: #5b646d;
+  --grid: #e1e5e0;
+  --rule: #cdd3cd;
+  --accent: #b1232c;      /* muscle red, also type I fibres */
+  --t2: #2a5e8c;          /* type II fibres */
+  --actin: #c4821a;
+  --myosin: #2d7c71;
+  --base: #9aa2a8;
+  --tendon: #cdbf9f;
+  --bone: #d8d4c8;
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+    --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e; --tendon: #8a7f66; --bone: #4a4f57;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121519; --panel: #1a1e23; --ink: #e5e8ea; --muted: #9aa3ab; --grid: #262c33; --rule: #303841;
+  --accent: #ee5a62; --t2: #72a7dc; --actin: #e2a645; --myosin: #4fb3a5; --base: #6d767e; --tendon: #8a7f66; --bone: #4a4f57;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 18px 20px 48px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; border-bottom: 3px solid var(--ink); padding-bottom: 10px; }
+h1 { font-family: var(--font-display); font-stretch: 66%; font-weight: 800; font-size: clamp(32px, 5.4vw, 64px); line-height: .9; letter-spacing: -.005em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lede { max-width: 62ch; margin: 0; color: var(--muted); font-size: 14px; }
+.lede b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; margin-top: 16px; align-items: start; }
+/* controls */
+aside.controls { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 14px 14px; }
+.drawer-toggle { display: none; }
+.grp > h2 { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.grp > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.ctl { display: grid; gap: 3px; margin-bottom: 11px; }
+.ctl .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+input[type=range]:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid var(--t2); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin: 4px 0 7px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; margin-bottom: 10px; }
+.seg button { flex: 1; font: 500 13px var(--font-body); padding: 7px 6px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.btn { font: 600 13px var(--font-body); padding: 7px 12px; border-radius: 7px; border: 1px solid var(--ink); background: var(--ink); color: var(--panel); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:hover { filter: brightness(1.1); }
+.actions { display: flex; gap: 8px; margin-top: 14px; }
+/* visuals */
+.viz { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 10px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.card h3 { font-family: var(--font-display); font-stretch: 78%; font-weight: 700; font-size: 18px; margin: 0; letter-spacing: .005em; }
+.cap { font-size: 13px; color: var(--muted); margin: 2px 0 6px; max-width: 70ch; }
+.toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.toggle button { font: 500 12px var(--font-body); padding: 4px 9px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+svg.plot { width: 100%; height: auto; display: block; }
+.plot .gl { stroke: var(--grid); stroke-width: 1; }
+.plot .ax { stroke: var(--ink); stroke-width: 1.2; }
+.plot .tk { fill: var(--muted); font: 10.5px var(--font-mono); }
+.plot .al { fill: var(--ink); font: 500 11.5px var(--font-body); }
+.plot .zone { fill: var(--muted); font: 10px var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+.legend i.dot { border-top-style: dotted; border-top-width: 2.5px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--ink); border-radius: 8px; padding: 8px 11px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--font-mono); font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .v small { font-size: 12px; color: var(--muted); margin-left: 3px; }
+.tile .d { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.tile.changed { border-left-color: var(--accent); }
+.tile.changed .d { color: var(--accent); }
+/* hero sarcomere */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: center; }
+.hero svg { width: 100%; height: auto; display: block; }
+.readout { display: grid; gap: 8px; }
+.big { font-family: var(--font-mono); font-size: 34px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 14px; color: var(--muted); }
+.chip { display: inline-block; font: 600 11.5px var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.chip.asc { color: var(--t2); } .chip.pla { color: var(--myosin); } .chip.desc { color: var(--accent); }
+.readout p { margin: 0; font-size: 13px; color: var(--muted); }
+.readout p b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.sarc .z { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+.sarc .thin { fill: var(--actin); }
+.sarc .thick { fill: var(--myosin); }
+.sarc .head { stroke: var(--myosin); stroke-width: 1.6; }
+.sarc .head.on { stroke: var(--accent); stroke-width: 2; }
+.sarc .br { stroke: var(--muted); stroke-width: 1; fill: none; }
+.sarc text { fill: var(--muted); font: 11px var(--font-body); }
+.sarc text.strong { fill: var(--ink); font-weight: 600; }
+.sarc .mline { stroke: var(--muted); stroke-dasharray: 3 3; }
+.arm .bone { stroke: var(--bone); stroke-width: 13; stroke-linecap: round; fill: none; }
+.arm .joint { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.arm .tendon { stroke: var(--tendon); stroke-width: 4; stroke-linecap: round; fill: none; }
+.arm .belly { stroke: var(--accent); stroke-width: 1.4; }
+.arm .fib { stroke: var(--accent); stroke-width: 1; opacity: .8; }
+.arm .marm { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.arm text { fill: var(--muted); font: 11.5px var(--font-body); }
+.arm text.strong { fill: var(--ink); font: 600 12px var(--font-mono); }
+.arm .force { stroke: var(--ink); stroke-width: 2.2; marker-end: url(#arrow); }
+.experiments { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 6px; }
+.exp { border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; display: grid; gap: 4px; align-content: start; }
+.exp b { font-size: 14px; }
+.exp p { margin: 0; font-size: 13px; color: var(--muted); }
+.exp button { justify-self: start; margin-top: 4px; }
+.notes { columns: 2 340px; column-gap: 28px; font-size: 13px; }
+.notes h4 { font-family: var(--font-display); font-stretch: 78%; font-size: 14.5px; margin: 10px 0 3px; break-after: avoid; }
+.notes p, .notes li { margin: 0 0 6px; color: var(--ink); }
+.notes ul { padding-left: 18px; margin: 0 0 6px; }
+.refs { font-size: 12.5px; color: var(--muted); padding-left: 18px; columns: 2 360px; column-gap: 28px; }
+.refs li { margin-bottom: 4px; break-inside: avoid; }
+@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  body { padding-bottom: 52vh; }
+  aside.controls { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: 48vh; border-radius: 14px 14px 0 0; z-index: 20; box-shadow: 0 -8px 28px rgba(0,0,0,.18); padding-top: 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  aside.controls.collapsed { max-height: 48px; overflow: hidden; }
+  .drawer-toggle { display: flex; position: sticky; top: 0; z-index: 2; width: calc(100% + 28px); margin: 0 -14px; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--panel); border: 0; border-bottom: 1px solid var(--rule); color: var(--ink); font: 700 14px var(--font-body); cursor: pointer; }
+  .wrap { padding: 14px 14px 30px; }
+}
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .tile { padding: 6px 8px; } .tile .v { font-size: 16px; } .tile .k { font-size: 11px; line-height: 1.25; } .tile .d { font-size: 10px; } .hero svg { margin: 0 -8px; width: calc(100% + 16px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="site-back" href="/tools/">← <b>Håvard Hamarsland</b><span>· Teaching tools</span></a>
+  
+  <header class="top">
+    <h1>Muscle mechanics <span>explorer</span></h1>
+    <p class="lede"><b>Biceps brachii, from one sarcomere to the elbow.</b> Every slider feeds one model, and all curves update together. Grey dashed lines show the default muscle so you can see what changed.</p>
+  </header>
+
+  <p class="wip-note"><b>Under construction.</b> This tool is published while I am still
+  checking it. The mechanisms are sound and the numbers are drawn from published data wherever
+  published data exist, but details will change. How the model works, which numbers are measured,
+  which are assumptions and where it is known to be wrong is set out at the foot of this page.</p>
+
+
+  <div class="layout">
+    <aside class="controls" id="controls" aria-label="Model controls">
+      <button class="drawer-toggle" id="drawerToggle" aria-expanded="true" aria-controls="controls"><span>Controls</span><span id="drawerChevron">▾</span></button>
+      <div id="ctlHost"></div>
+      <div class="actions">
+        <button class="btn ghost" id="resetBtn">Reset to biceps</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="tiles" id="tiles"></div>
+      <div class="viz">
+        <section class="card wide">
+          <div class="card-h"><div><h3>One sarcomere</h3><p class="cap" id="sarcCap">During a maximal isometric contraction at the set elbow angle. Heads in red overlap a thin filament and can form cross-bridges.</p></div></div>
+          <div class="hero">
+            <svg class="sarc" id="sarcSvg" viewBox="0 0 900 240" role="img" aria-label="Sarcomere with thin and thick filaments"></svg>
+            <div class="readout" id="sarcReadout"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Sarcomere length–tension</h3><p class="cap">Active force follows filament overlap. Passive force rises when the fibre is stretched past optimum.</p></div></div>
+          <svg class="plot" id="pSLFL" role="img" aria-label="Sarcomere length-tension curve"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>active</span><span><i class="dot" style="border-color:var(--muted)"></i>passive</span><span>● now, ○ at rest</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>The arm</h3><p class="cap">Isometric contraction at the set angle. The dashed line is the moment arm.</p></div></div>
+          <svg class="arm" id="armSvg" viewBox="0 0 420 330" role="img" aria-label="Upper arm, forearm and biceps"></svg>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Muscle force–length</h3><p class="cap">Maximal isometric force at each elbow angle, after the tendon has stretched.</p></div>
+            <div class="toggle" id="flToggle"><button aria-pressed="true" data-v="force">Force</button><button aria-pressed="false" data-v="torque">Torque</button></div></div>
+          <svg class="plot" id="pMFL" role="img" aria-label="Muscle force versus elbow angle"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>active</span><span><i class="dot" style="border-color:var(--muted)"></i>passive</span><span><i class="dash" style="border-color:var(--base)"></i>default muscle</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Sarcomere force–velocity</h3><p class="cap">Relative force against how fast each sarcomere shortens. Lengthening is to the left of zero.</p></div></div>
+          <svg class="plot" id="pSFV" role="img" aria-label="Sarcomere force-velocity curves"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>type I</span><span><i style="border-color:var(--t2)"></i>type II</span><span><i style="border-color:var(--ink)"></i>this muscle</span><span><i class="dash" style="border-color:var(--base)"></i>default</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Muscle force–velocity</h3><p class="cap">Sarcomeres in series set the speed, fibres in parallel set the force.</p></div>
+            <div class="toggle" id="fvToggle"><button aria-pressed="true" data-v="muscle">Muscle</button><button aria-pressed="false" data-v="joint">Joint</button></div></div>
+          <svg class="plot" id="pMFV" role="img" aria-label="Muscle force-velocity curve"></svg>
+          <div class="legend"><span><i style="border-color:var(--ink)"></i>this muscle</span><span><i class="dash" style="border-color:var(--base)"></i>default</span><span>◆ maximal power</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><div><h3>Force–time</h3><p class="cap" id="ftCap">Tendon force during a 600 ms isometric contraction. Motor units fire, their twitches sum, and the tendon stretches as force rises.</p></div>
+            <button class="btn" id="playBtn">▶ Play contraction</button></div>
+          <svg class="plot" id="pFT" role="img" aria-label="Force-time curve"></svg>
+          <div class="legend"><span><i style="border-color:var(--accent)"></i>this muscle</span><span><i class="dash" style="border-color:var(--base)"></i>default</span><span id="ftStats"></span></div>
+        </section>
+
+        <section class="card wide">
+          <h3>Try this</h3>
+          <p class="cap">Each button sets up an experiment. Predict what will change before you press it.</p>
+          <div class="experiments" id="experiments"></div>
+        </section>
+
+        <section class="card wide">
+          <h3>How the model works</h3>
+          <div class="notes">
+            <h4>Structure</h4>
+            <p>A Hill-type musculotendon model: a contractile element with passive elastic tissue in parallel and a compliant tendon in series. At every instant the fibre force (times the cosine of pennation) equals the tendon force (Zajac 1989; Thelen 2003; Millard et al. 2013). A small damping term keeps the solution stable at low activation, as in Millard's damped model.</p>
+            <h4>Sarcomere</h4>
+            <p>Thin filaments 1.3 µm, thick filaments 1.6 µm, bare zone 0.2 µm. That gives a plateau at 2.6–2.8 µm and zero overlap at 4.2 µm (Walker &amp; Schrodt 1974; MacIntosh 2017). The ascending limb steepens below ~1.7 µm, where thick filaments meet the Z-discs. That shape is scaled from frog fibres (Gordon et al. 1966). Passive fibre and tendon curves follow Thelen (2003). The passive curve is defined to 60% strain, where it reaches F0; past that the model continues along the tangent, and the sarcomere panel says so.</p>
+            <h4>Biceps (long head)</h4>
+            <ul>
+              <li><strong>Fibre length:</strong> optimal fascicle length 12.8 cm, which is about 47 400 sarcomeres in series.</li>
+              <li><strong>Moment arm:</strong> peak 4.7 cm (Murray et al. 2000). Its shape across angles (peak near 95°) approximates Murray et al. (1995).</li>
+              <li><strong>Force:</strong> F0 ≈ 490 N, within the range of published upper-limb models (~390–690 N per head). PCSA × 35 N/cm² is an assumption.</li>
+              <li><strong>Tendon:</strong> slack length 25 cm. Strain at F0 is 4%, the common value for non-plantarflexors; plantarflexors use ~10% (Arnold et al. 2013). Tendon stiffness scales with F0, so a bigger muscle gets a proportionally stiffer tendon.</li>
+              <li><strong>Pennation:</strong> fibre thickness stays constant, so the angle grows as fibres shorten. A pennate belly is shorter, so the tendon is lengthened to keep the muscle on the same bones. Force along the tendon falls with cos α, while the belly shortens faster than the fibres (architectural gearing). In real muscles pennation lets more fibres fit in the same space; raise PCSA to see that trade-off.</li>
+              <li><strong>Calibration (assumption):</strong> the default muscle is set up so its fibres sit at optimal length at 75° under maximal force. Change the architecture and that no longer holds, which is the point: the skeleton stays the same while the muscle inside it changes.</li>
+              <li><strong>Excursion check:</strong> the model shortens the fibres by 51% of optimal length between 0° and 100°, against the 56% Murray et al. (2000) report for this muscle. Dragging the elbow slider to 150° goes beyond the range they measured.</li>
+            </ul>
+            <h4>Fibre types</h4>
+            <ul>
+              <li><strong>Vmax:</strong> 3.5 (type I) and 10 (type II) fibre lengths per second. The ratio of about 3 follows Larsson &amp; Moss (1993). The absolute values are assumptions for body temperature, because single-fibre data come from 12–15 °C and are very temperature-sensitive (Q10 ≈ 5.9; Bottinelli et al. 1996).</li>
+              <li><strong>Curvature:</strong> a/F0 is 0.18 (type I) and 0.30 (type II). Type I fibres have a more curved force–velocity relationship (Bottinelli et al. 1996).</li>
+              <li><strong>Force per area:</strong> specific tension is the same for both types (Larsson &amp; Moss 1993).</li>
+              <li><strong>Defaults:</strong> 60% type II in biceps. Klein et al. (2003) counted about 60% type II <em>fibres</em>; this slider sets the type II share of <em>area</em>, which is a little higher because type II fibres are the larger ones. Lengthening force plateaus at 1.5 × F0, and its slope at zero velocity is twice the shortening slope (both assumptions).</li>
+              <li><strong>Mixed muscle (assumption):</strong> fibres pushed faster than their own Vmax resist shortening a little. The muscle's Vmax is where the net force of all active fibres reaches zero, so it rises gradually with type II area.</li>
+            </ul>
+            <h4>Motor units</h4>
+            <ul>
+              <li><strong>Pool:</strong> follows Fuglevand et al. (1993), with a 100-fold range in twitch force and a 30-fold range in recruitment threshold. Firing starts at 8 Hz and peaks at 45 Hz (first unit) to 35 Hz (last). Interspike intervals vary with a CV of 0.2.</li>
+              <li><strong>Twitches:</strong> each is a critically damped second-order response, with a nonlinear force–frequency gain.</li>
+              <li><strong>Type assignment (assumption):</strong> units are assigned to fibre types by size. Contraction times are 60–90 ms for type I and 30–55 ms for type II, within Fuglevand's 30–90 ms range.</li>
+              <li><strong>Electrical stimulation:</strong> all units fire together at one frequency.</li>
+            </ul>
+            <h4>Fatigue</h4>
+            <p>The magnitudes are illustrative. At 100% with the peripheral mechanisms on, isometric force falls ~30%, Vmax ~26% and power ~58%. Power falls more than force, as described by Jones (2010). Type II units fatigue about three times faster than type I (an assumption).</p>
+            <ul>
+              <li><strong>Pi accumulation:</strong> less force per cross-bridge (Westerblad et al. 1998; Allen &amp; Westerblad 2001).</li>
+              <li><strong>Reduced Ca²⁺ release:</strong> bigger losses at low firing rates, i.e. low-frequency fatigue (Allen, Lamb &amp; Westerblad 2008). With all peripheral mechanisms on, force at 10–20 Hz falls more than force at 80 Hz.</li>
+              <li><strong>Slowed cross-bridge cycling:</strong> lower Vmax, a more curved force–velocity curve, and slower twitches and relaxation (Jones et al. 2006; Jones 2010). On its own, slowing makes twitches fuse at lower rates, so force at low firing rates rises a little.</li>
+              <li><strong>Acidosis:</strong> little effect on isometric force at body temperature, some loss of velocity and power (Allen &amp; Trajanovska 2012).</li>
+              <li><strong>Central fatigue:</strong> lower maximal neural drive (Gandevia 2001).</li>
+            </ul>
+            <h4>Not included</h4>
+            <p>Not modelled:</p>
+            <ul>
+              <li>force enhancement after stretch and depression after shortening</li>
+              <li>the shift of optimal length at submaximal activation (MacIntosh 2017)</li>
+              <li>other elbow flexors, antagonists, and limb inertia</li>
+              <li>any change in activation with joint angle</li>
+            </ul>
+            <p>The force–velocity curves assume a constant velocity at the current length.</p>
+            <p>One consequence is worth knowing before comparing with a textbook. Measured elbow flexion torque at full extension is roughly half of its peak, while this model falls to about 13%, because it draws one head of biceps with its own moment arm rather than the whole flexor group. Brachialis and brachioradialis keep the joint strong where biceps is weakest, and their moment arms peak at different angles.</p>
+          </div>
+          <h4 style="font-family:var(--font-display);font-stretch:78%;margin:14px 0 6px">References</h4>
+          <ol class="refs">
+            <li>Allen DG, Lamb GD, Westerblad H (2008) Skeletal muscle fatigue: cellular mechanisms. Physiol Rev 88:287–332.</li>
+            <li>Allen DG, Trajanovska S (2012) The multiple roles of phosphate in muscle fatigue. Front Physiol 3:463.</li>
+            <li>Allen DG, Westerblad H (2001) Role of phosphate and calcium stores in muscle fatigue. J Physiol 536:657–665.</li>
+            <li>Arnold EM, Hamner SR, Seth A, Millard M, Delp SL (2013) How muscle fiber lengths and velocities affect muscle force generation as humans walk and run at different speeds. J Exp Biol 216:2150–2160.</li>
+            <li>Bottinelli R, Canepari M, Pellegrino MA, Reggiani C (1996) Force-velocity properties of human skeletal muscle fibres: myosin heavy chain isoform and temperature dependence. J Physiol 495:573–586.</li>
+            <li>Fuglevand AJ, Winter DA, Patla AE (1993) Models of recruitment and rate coding organization in motor-unit pools. J Neurophysiol 70:2470–2488.</li>
+            <li>Gandevia SC (2001) Spinal and supraspinal factors in human muscle fatigue. Physiol Rev 81:1725–1789.</li>
+            <li>Gordon AM, Huxley AF, Julian FJ (1966) The variation in isometric tension with sarcomere length in vertebrate muscle fibres. J Physiol 184:170–192.</li>
+            <li>Hill AV (1938) The heat of shortening and the dynamic constants of muscle. Proc R Soc B 126:136–195.</li>
+            <li>Jones DA (2010) Changes in the force–velocity relationship of fatigued muscle: implications for power production and possible causes. J Physiol 588:2977–2986.</li>
+            <li>Jones DA, de Ruiter CJ, de Haan A (2006) Change in contractile properties of human muscle in relationship to the loss of power and slowing of relaxation seen with fatigue. J Physiol 576:913–922.</li>
+            <li>Klein CS, Marsh GD, Petrella RJ, Rice CL (2003) Muscle fiber number in the biceps brachii muscle of young and old men. Muscle Nerve 28:62–68.</li>
+            <li>Larsson L, Moss RL (1993) Maximum velocity of shortening in relation to myosin isoform composition in single fibres from human skeletal muscles. J Physiol 472:595–614.</li>
+            <li>MacIntosh BR (2017) Recent developments in understanding the length dependence of contractile response of skeletal muscle. Eur J Appl Physiol 117:1059–1071.</li>
+            <li>Millard M, Uchida T, Seth A, Delp SL (2013) Flexing computational muscle: modeling and simulation of musculotendon dynamics. J Biomech Eng 135:021005.</li>
+            <li>Murray WM, Delp SL, Buchanan TS (1995) Variation of muscle moment arms with elbow and forearm position. J Biomech 28:513–525.</li>
+            <li>Murray WM, Buchanan TS, Delp SL (2000) The isometric functional capacity of muscles that cross the elbow. J Biomech 33:943–952.</li>
+            <li>Thelen DG (2003) Adjustment of muscle mechanics model parameters to simulate dynamic contractions in older adults. J Biomech Eng 125:70–77.</li>
+            <li>Walker SM, Schrodt GR (1974) I segment lengths and thin filament periods in skeletal muscle fibers of the Rhesus monkey and the human. Anat Rec 178:63–81.</li>
+            <li>Westerblad H, Allen DG, Bruton JD, Andrade FH, Lännergren J (1998) Mechanisms underlying the reduction of isometric force in skeletal muscle fatigue. Acta Physiol Scand 162:253–260.</li>
+            <li>Zajac FE (1989) Muscle and tendon: properties, models, scaling, and application to biomechanics and motor control. Crit Rev Biomed Eng 17:359–411.</li>
+          </ol>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* Muscle mechanics model: sarcomere -> fibre -> musculotendon unit -> elbow.
+   Hill-type musculotendon model (Zajac 1989; Thelen 2003; Millard et al. 2013)
+   driven by a motor-unit pool (Fuglevand et al. 1993). Units: cm, N, s. */
+const MM = (() => {
+  // ---------- Sarcomere ----------
+  const THIN = 1.3, THICK = 1.6, BARE = 0.2, ZW = 0.1; // um
+  const SL_OPT = 2.7;                                   // um, middle of plateau 2.6-2.8
+  // Force-length corners from filament geometry; ascending-limb shape scaled from Gordon et al. 1966
+  const FL_PTS = [[1.3, 0], [THICK + ZW, 0.8], [2 * THIN, 1], [2 * THIN + BARE, 1], [2 * THIN + THICK, 0]];
+  function fL(sl) {
+    if (sl <= FL_PTS[0][0] || sl >= FL_PTS[4][0]) return 0;
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0] = FL_PTS[i], [x1, y1] = FL_PTS[i + 1];
+      if (sl <= x1) return y0 + (y1 - y0) * (sl - x0) / (x1 - x0);
+    }
+    return 0;
+  }
+  // Passive fibre force (Thelen 2003): kPE = 4, strain at F0 = 0.6
+  const EXP4 = Math.exp(4) - 1;
+  const PE_SLOPE = (4 / 0.6) * Math.exp(4) / EXP4;   // slope of the Thelen curve at 60% strain
+  function fPE(sl) {
+    const l = sl / SL_OPT;
+    if (l <= 1) return 0;
+    // Thelen's passive curve is defined up to 60% strain, where force = F0. Past that we
+    // continue along the tangent instead of the exponential, which would otherwise reach
+    // tens or hundreds of times F0 in geometrically impossible muscles.
+    if (l >= 1.6) return 1 + PE_SLOPE * (l - 1.6);
+    return (Math.exp(4 * (l - 1) / 0.6) - 1) / EXP4;
+  }
+  // Hill force-velocity, v in L0/s (shortening positive). Lengthening branch asymptotes at 1.5 F0,
+  // slope at v=0 twice the concentric slope.
+  const DRAG = 0.15;
+  function fV(v, vmax, k) {
+    if (v >= vmax) return -DRAG * (v - vmax) / vmax; // fibres pushed past their own Vmax resist
+    if (v >= 0) return (1 - v / vmax) / (1 + v / (k * vmax));
+    const u = -v / vmax, c = 0.25 / (1 + 1 / k);
+    return 1 + 0.5 * u / (u + c);
+  }
+  // ---------- Tendon (Thelen 2003) ----------
+  function fT(eps, eps0) {
+    if (eps <= 0) return 0;
+    const etoe = 0.609 * eps0;
+    if (eps <= etoe) return 0.33 * (Math.exp(3 * eps / etoe) - 1) / (Math.exp(3) - 1);
+    return 1.712 / eps0 * (eps - etoe) + 0.33;
+  }
+
+  // ---------- Defaults (biceps brachii, long head) ----------
+  const DEF = {
+    nSeries: 47400,   // 12.8 cm / 2.7 um (Murray et al. 2000 optimal fascicle length)
+    pcsa: 13.9,       // cm2 -> F0 ~ 486 N with sigma 35 N/cm2
+    sigma: 35,        // N/cm2, assumption
+    holdVolume: true,
+    penn: 0,          // deg, biceps is parallel-fibred
+    angle: 90,        // elbow flexion, deg (0 = straight)
+    rPeak: 4.7,       // cm (Murray et al. 2000)
+    tendonStrain: 4,  // % strain at F0 (Arnold et al. 2013, non-plantarflexors)
+    pctII: 60,        // % type II area (Klein et al. 2003, ~60% type II in biceps)
+    mode: 'vol',      // 'vol' voluntary drive or 'stim' electrical stimulation
+    drive: 100,       // % of maximal excitation
+    stimHz: 20,
+    nMU: 120,         // Fuglevand et al. 1993 pool size
+    fatigue: 0,
+    mech: { pi: true, ca: true, xb: true, h: false, central: false }
+  };
+  const LS = 25.0;          // tendon slack length, cm (published models 23-26 cm)
+  const THETA_CAL = 75;     // deg: fibres at optimal length under maximal force at this angle (default muscle)
+  const VMAX_I = 3.5, VMAX_II = 10.0, K_I = 0.18, K_II = 0.30; // L0/s, a/F0
+  const W_I = 0.35, W_II = 1.0;  // relative fatiguability
+  const BETA = 0.1;              // fibre damping (Millard et al. 2013 damped model)
+  const VOLUME = DEF.pcsa * DEF.nSeries * SL_OPT * 1e-4; // cm3
+
+  // ---------- Moment arm and MTU length ----------
+  const TH_PK = 95;
+  function rShape(th) {
+    if (th <= TH_PK) return 0.35 + 0.65 * Math.sin(th / TH_PK * Math.PI / 2);
+    const z = (th - TH_PK) / (150 - TH_PK);
+    return 1 - 0.25 * z * z;
+  }
+  const E_TAB = (() => { const t = [0]; let acc = 0;
+    for (let i = 1; i <= 300; i++) { const a = (i - 1) * 0.5, b = i * 0.5;
+      acc += 0.5 * (rShape(a) + rShape(b)) * (0.5 * Math.PI / 180); t.push(acc); } return t; })();
+  function Eint(th) { const x = Math.max(0, Math.min(150, th)) / 0.5, i = Math.floor(x), f = x - i;
+    return i >= 300 ? E_TAB[300] : E_TAB[i] * (1 - f) + E_TAB[i + 1] * f; }
+  const L0_DEF = DEF.nSeries * SL_OPT * 1e-4;
+  const LMTU_CAL = LS * (1 + DEF.tendonStrain / 100) + L0_DEF;
+  function Lmtu(th, rPeak) { return LMTU_CAL - rPeak * (Eint(th) - Eint(THETA_CAL)); }
+  function momentArm(th, rPeak) { return rPeak * rShape(th); }
+
+  // ---------- Motor-unit pool (Fuglevand et al. 1993) ----------
+  const RP = 100, RR = 30, MFR = 8, PFR1 = 45, PFRD = 10;
+  const S04 = (1 - Math.exp(-2 * 0.064)) / 0.4;
+  function gain(x) { return x <= 0.4 ? 1 : ((1 - Math.exp(-2 * x * x * x)) / x) / S04; }
+  const poolCache = new Map();
+  function buildPool(n, pctII) {
+    const key = n + '|' + pctII;
+    if (poolCache.has(key)) return poolCache.get(key);
+    const P = [], RTE = [];
+    for (let i = 1; i <= n; i++) { P.push(Math.exp(Math.log(RP) * i / n)); RTE.push(Math.exp(Math.log(RR) * i / n)); }
+    const sumP = P.reduce((a, b) => a + b, 0);
+    const shareI = 1 - pctII / 100;
+    let cum = 0; const type = [];
+    for (let i = 0; i < n; i++) { cum += P[i] / sumP; type.push(cum - 0.5 * P[i] / sumP <= shareI ? 1 : 2); }
+    const idxI = [], idxII = [];
+    type.forEach((t, i) => (t === 1 ? idxI : idxII).push(i));
+    const T = new Array(n);
+    // Contraction times: type I 60-90 ms, type II 30-55 ms, slower for smaller units (Fuglevand range 30-90 ms)
+    idxI.forEach((i, j) => { const q = idxI.length > 1 ? j / (idxI.length - 1) : 0; T[i] = 0.090 - 0.030 * q; });
+    idxII.forEach((i, j) => { const q = idxII.length > 1 ? j / (idxII.length - 1) : 0; T[i] = 0.055 - 0.025 * q; });
+    const PFR = RTE.map(r => PFR1 - PFRD * (r - RTE[0]) / (RTE[n - 1] - RTE[0] || 1));
+    const Emax = RTE[n - 1] + (PFR[n - 1] - MFR);
+    const pool = { n, P, RTE, T, type, PFR, Emax, Fmax: 1 };
+    // normalise: mean force at full voluntary drive, no fatigue
+    let F = 0;
+    for (let i = 0; i < n; i++) { const f = rateVol(pool, i, Emax); const x = T[i] * f; F += P[i] * gain(x) * Math.E * x; }
+    pool.Fmax = F;
+    poolCache.set(key, pool);
+    return pool;
+  }
+  function rateVol(pool, i, E) { if (E < pool.RTE[i]) return 0; return Math.min(MFR + (E - pool.RTE[i]), pool.PFR[i]); }
+
+  // ---------- Fatigue ----------
+  function fatigueState(p) {
+    const phi = p.fatigue / 100, m = p.mech;
+    const per = w => {
+      const u = phi * w;
+      return {
+        u,
+        cap: (m.pi ? 1 - 0.25 * u : 1) * (m.h ? 1 - 0.05 * u : 1),
+        vf: (m.h ? 1 - 0.12 * u : 1) * (m.xb ? 1 - 0.20 * u : 1),
+        kf: m.xb ? 1 - 0.40 * u : 1,
+        tf: m.xb ? 1 + 0.15 * u : 1,
+        ca: m.ca ? u : 0
+      };
+    };
+    return { I: per(W_I), II: per(W_II), driveF: (m.central && p.mode === 'vol') ? 1 - 0.35 * phi : 1 };
+  }
+  function caMult(x, u) { return 1 - u * (0.12 + 0.75 * Math.max(0, 1 - x / 2.0)); }
+
+  // ---------- Derived parameters ----------
+  function derive(p) {
+    const L0 = p.nSeries * SL_OPT * 1e-4;
+    const F0 = p.pcsa * p.sigma;
+    const a0 = p.penn * Math.PI / 180;
+    const h = L0 * Math.sin(a0);
+    const fat = fatigueState(p);
+    const pool = buildPool(p.nMU, p.pctII);
+    const VI = VMAX_I * fat.I.vf, VII = VMAX_II * fat.II.vf;
+    const kI = K_I * fat.I.kf, kII = K_II * fat.II.kf;
+    const Ls = LS + L0 * (1 - Math.cos(a0)); // pennate belly is shorter, tendon makes up the difference
+    return { L0, F0, a0, h, fat, pool, VI, VII, kI, kII, Ls, eps0: p.tendonStrain / 100 };
+  }
+  function alpha(Lf, d) { if (d.h <= 0) return 0; return Math.asin(Math.min(0.95, d.h / Lf)); }
+
+  // Mean (steady-state) activation shares of the pool for current neural settings
+  function meanActivation(p, d) {
+    const pool = d.pool, n = pool.n;
+    let aI = 0, aII = 0;
+    const E = pool.Emax * (p.drive / 100) * d.fat.driveF;
+    for (let i = 0; i < n; i++) {
+      const f = p.mode === 'stim' ? p.stimHz : rateVol(pool, i, E);
+      if (f <= 0) continue;
+      const ft = pool.type[i] === 1 ? d.fat.I : d.fat.II;
+      const T = pool.T[i] * ft.tf, x = T * f;
+      // twitch peak P is fixed; mean force of a train = P*g*e*T*f, normalised to the unfatigued pool
+      const mean = pool.P[i] * gain(x) * Math.E * x * caMult(x, ft.ca);
+      if (pool.type[i] === 1) aI += mean; else aII += mean;
+    }
+    return { aI: aI / pool.Fmax, aII: aII / pool.Fmax };
+  }
+
+  // Fibre force (N, along fibre) at fibre length Lf (cm), velocity v (L0/s), activations
+  function fibreForce(Lf, v, act, d) {
+    const sl = Lf / d.L0 * SL_OPT;
+    const fl = fL(sl);
+    const actv = act.aI * d.fat.I.cap * fV(v, d.VI, d.kI) + act.aII * d.fat.II.cap * fV(v, d.VII, d.kII);
+    return d.F0 * (fl * actv + fPE(sl) - BETA * v);
+  }
+  function tendonForce(Lf, Lm, d) {
+    const a = alpha(Lf, d);
+    const Lt = Lm - Lf * Math.cos(a);
+    return d.F0 * fT(Lt / d.Ls - 1, d.eps0);
+  }
+  // Static (isometric) equilibrium: returns fibre length where tendon force = fibre force * cos(alpha)
+  function equilibrium(th, act, p, d) {
+    const Lm = Lmtu(th, p.rPeak);
+    let hi = Math.sqrt(Math.max(0.01, (Lm - d.Ls) ** 2 + d.h * d.h));
+    let lo = Math.max(0.15 * d.L0, d.h / 0.95 + 1e-6);
+    const g = Lf => tendonForce(Lf, Lm, d) - fibreForce(Lf, 0, act, d) * Math.cos(alpha(Lf, d));
+    let Lf;
+    if (hi <= lo || g(lo) < 0) Lf = lo; // extreme geometry: fibres cannot shorten further
+    else { for (let it = 0; it < 60; it++) { const mid = 0.5 * (lo + hi); if (g(mid) > 0) lo = mid; else hi = mid; } Lf = 0.5 * (lo + hi); }
+    const a = alpha(Lf, d);
+    const Ft = tendonForce(Lf, Lm, d);
+    return { Lf, sl: Lf / d.L0 * SL_OPT, alpha: a, Ft, Lmtu: Lm };
+  }
+
+  // ---------- Curves ----------
+  function curves(p) {
+    const d = derive(p);
+    const act = meanActivation(p, d);
+    const zero = { aI: 0, aII: 0 };
+    const out = { d, act };
+    // current operating point
+    const eq = equilibrium(p.angle, act, p, d);
+    const eqP = equilibrium(p.angle, zero, p, d);
+    out.eq = eq; out.eqPassive = eqP;
+    out.r = momentArm(p.angle, p.rPeak);
+    // sarcomere force-length (relative)
+    out.slFL = []; out.slPE = [];
+    for (let s = 1.2; s <= 4.41; s += 0.02) { out.slFL.push([s, fL(s)]); out.slPE.push([s, Math.min(fPE(s), 1.6)]); }
+    // muscle force-length vs elbow angle
+    out.angFL = []; out.angPE = []; out.angTot = [];
+    let peakT = 0, peakAng = 0;
+    for (let th = 0; th <= 150; th += 2) {
+      const e1 = equilibrium(th, act, p, d), e0 = equilibrium(th, zero, p, d);
+      const r = momentArm(th, p.rPeak);
+      const active = Math.max(0, e1.Ft - e0.Ft);
+      out.angFL.push([th, active, active * r / 100, e1.sl]);
+      out.angPE.push([th, e0.Ft, e0.Ft * r / 100]);
+      out.angTot.push([th, e1.Ft, e1.Ft * r / 100]);
+      if (active * r / 100 > peakT) { peakT = active * r / 100; peakAng = th; }
+    }
+    out.peakTorque = peakT; out.peakAngle = peakAng;
+    // force-velocity at current operating length
+    const fl = fL(eq.sl), ca = Math.cos(eq.alpha);
+    const iso = act.aI * d.fat.I.cap + act.aII * d.fat.II.cap;
+    out.sarcFV = { mix: [], I: [], II: [] };
+    out.musFV = []; out.jointFV = [];
+    let pmax = 0, pAt = null;
+    const vTop = Math.max(d.VI, act.aII > 0.001 ? d.VII : d.VI);
+    // unloaded velocity of the mixed muscle: where net force of all active fibres reaches zero
+    const net = v => act.aI * d.fat.I.cap * fV(v, d.VI, d.kI) + act.aII * d.fat.II.cap * fV(v, d.VII, d.kII);
+    let vMix = d.VI;
+    if (iso > 0) { let lo = 0, hi = vTop; for (let it = 0; it < 50; it++) { const mid = 0.5 * (lo + hi); if (net(mid) > 0) lo = mid; else hi = mid; } vMix = 0.5 * (lo + hi); }
+    out.vMix = vMix;
+    const N = 160;
+    for (let j = 0; j <= N; j++) {
+      const v = -0.6 * vTop + (1.6 * vTop) * j / N;
+      if (v > vTop) break;
+      const mixRel = iso > 0 ? (act.aI * d.fat.I.cap * fV(v, d.VI, d.kI) + act.aII * d.fat.II.cap * fV(v, d.VII, d.kII)) / iso : 0;
+      const vs = v * SL_OPT; // um/s per sarcomere
+      out.sarcFV.mix.push([vs, Math.max(0, mixRel)]);
+      if (v <= d.VI) out.sarcFV.I.push([vs, fV(v, d.VI, d.kI)]);
+      if (v <= d.VII) out.sarcFV.II.push([vs, fV(v, d.VII, d.kII)]);
+      const Fm = Math.max(0, d.F0 * fl * iso * mixRel * ca);      // N along tendon
+      const vm = v * d.L0 / ca;                                     // cm/s muscle shortening (architectural gearing)
+      const r = out.r;
+      if (v <= vMix * 1.04) { out.musFV.push([vm, Fm]); out.jointFV.push([vm / r * 180 / Math.PI, Fm * r / 100]); } // deg/s, N m
+      const P = Fm * vm / 100;                                      // W
+      if (v > 0 && P > pmax) { pmax = P; pAt = [vm, Fm, vm / r * 180 / Math.PI, Fm * r / 100]; }
+    }
+    out.pmax = pmax; out.pAt = pAt;
+    out.vmaxMus = vMix * d.L0 / ca; // cm/s
+    out.isoAct = iso;
+    return out;
+  }
+
+  // ---------- Time simulation: isometric contraction at the set elbow angle ----------
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function simulate(p, opts = {}) {
+    const d = derive(p);
+    const dt = 0.0005, tEnd = opts.tEnd || 1.0, tOn = 0.05, tOff = opts.tOff || 0.65;
+    const pool = d.pool, n = pool.n;
+    const rnd = mulberry32(12345);
+    const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const E = pool.Emax * (p.drive / 100) * d.fat.driveF;
+    const rate = new Float64Array(n), T = new Float64Array(n), rr = new Float64Array(n), next = new Float64Array(n);
+    const y1 = new Float64Array(n), y2 = new Float64Array(n), last = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      rate[i] = p.mode === 'stim' ? p.stimHz : rateVol(pool, i, E);
+      const ft = pool.type[i] === 1 ? d.fat.I : d.fat.II;
+      T[i] = pool.T[i] * ft.tf; rr[i] = Math.exp(-dt / T[i]);
+      // voluntary: asynchronous start; stimulation: all units fire together
+      next[i] = rate[i] > 0 ? tOn + (p.mode === 'stim' ? 0 : rnd() / rate[i]) : Infinity;
+      last[i] = -1;
+    }
+    const zero = { aI: 0, aII: 0 };
+    const eq0 = equilibrium(p.angle, zero, p, d);
+    let Lf = eq0.Lf;
+    const Lm = Lmtu(p.angle, p.rPeak);
+    const steps = Math.round(tEnd / dt);
+    const tArr = new Float64Array(steps), F = new Float64Array(steps), SL = new Float64Array(steps), A = new Float64Array(steps);
+    for (let s = 0; s < steps; s++) {
+      const t = s * dt;
+      let fI = 0, fII = 0;
+      for (let i = 0; i < n; i++) {
+        let b = 0;
+        if (t >= next[i] && t < tOff) {
+          const isi = last[i] > 0 ? t - last[i] : 1 / rate[i];
+          const x = T[i] / isi;
+          const ft = pool.type[i] === 1 ? d.fat.I : d.fat.II;
+          b = pool.P[i] * gain(x) * caMult(x, ft.ca) * Math.E * (dt / T[i]) * rr[i] / dt;
+          last[i] = t;
+          const jitter = p.mode === 'stim' ? 0 : 0.2 * gauss();
+          next[i] = t + Math.max(0.3, 1 + jitter) / rate[i];
+        }
+        const y = 2 * rr[i] * y1[i] - rr[i] * rr[i] * y2[i] + b * dt;
+        y2[i] = y1[i]; y1[i] = y;
+        if (pool.type[i] === 1) fI += y; else fII += y;
+      }
+      const act = { aI: fI / pool.Fmax, aII: fII / pool.Fmax };
+      // musculotendon equilibrium: solve fibre velocity so fibre force matches tendon force
+      const a = alpha(Lf, d), ca = Math.cos(a);
+      const Ft = tendonForce(Lf, Lm, d);
+      const Freq = Ft / ca;
+      let lo = -2 * VMAX_II, hi = 2 * VMAX_II;
+      for (let it = 0; it < 40; it++) { const mid = 0.5 * (lo + hi); if (fibreForce(Lf, mid, act, d) > Freq) lo = mid; else hi = mid; }
+      const v = 0.5 * (lo + hi);
+      Lf -= v * d.L0 * dt;
+      tArr[s] = t; F[s] = Ft; SL[s] = Lf / d.L0 * SL_OPT; A[s] = act.aI + act.aII;
+    }
+    // summary
+    const iOn = Math.round(tOn / dt), i100 = Math.round((tOn + 0.1) / dt), i50 = Math.round((tOn + 0.05) / dt);
+    let peak = 0; for (let s = 0; s < steps; s++) if (F[s] > peak) peak = F[s];
+    return { t: tArr, F, SL, A, tOn, tOff, rfd100: (F[i100] - F[iOn]) / 0.1, rfd50: (F[i50] - F[iOn]) / 0.05, peak, F0: d.F0 };
+  }
+
+  return { DEF, SL_OPT, THIN, THICK, BARE, ZW, LS, VOLUME, fL, fPE, fV, fT, curves, simulate, derive, momentArm, Lmtu,
+    meanActivation, buildPool, consts: { VMAX_I, VMAX_II, K_I, K_II, THETA_CAL } };
+})();
+if (typeof module !== 'undefined') module.exports = MM;
+
+</script>
+<script>
+(() => {
+'use strict';
+const clone = o => JSON.parse(JSON.stringify(o));
+const DEF = MM.DEF;
+let S = clone(DEF);
+let flMode = 'force', fvMode = 'muscle';
+let cur = null, sim = null, baseC = null, baseS = null, baseKey = '';
+let play = null; // {start, dur}
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 0) => (v == null || !isFinite(v)) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- controls ----------
+const MECHS = [
+  ['pi', 'Pi accumulation', 'Less force per cross-bridge'],
+  ['ca', 'Reduced Ca²⁺ release', 'Biggest loss at low firing rates'],
+  ['xb', 'Slowed cross-bridge cycling', 'Lower Vmax, slower relaxation'],
+  ['h', 'Acidosis (H⁺)', 'Small isometric effect at 37 °C'],
+  ['central', 'Central fatigue', 'Lower maximal neural drive']
+];
+const CTRL = [
+  ['Architecture', [
+    { id: 'nSeries', label: 'Sarcomeres in series', min: 20000, max: 90000, step: 100, out: v => fmt(v), note: () => `Optimal fibre length ${fmt(S.nSeries * MM.SL_OPT * 1e-4, 1)} cm` },
+    { id: 'pcsa', label: 'Fibres in parallel (PCSA)', min: 3, max: 40, step: 0.1, out: v => fmt(v, 1) + ' cm²', note: () => `Max isometric force F0 = ${fmt(S.pcsa * S.sigma)} N` },
+    { id: 'holdVolume', type: 'check', label: 'Hold muscle volume constant', sub: () => `${fmt(MM.VOLUME)} cm³: more sarcomeres in series means fewer in parallel` },
+    { id: 'penn', label: 'Pennation angle', min: 0, max: 45, step: 1, out: v => v + '°', note: () => 'At optimal fibre length. Biceps ≈ 0°' }
+  ]],
+  ['Joint', [
+    { id: 'angle', label: 'Elbow angle', min: 0, max: 150, step: 1, out: v => v + '°', note: () => '0° = straight arm' },
+    { id: 'rPeak', label: 'Peak moment arm', min: 2.5, max: 7, step: 0.1, out: v => fmt(v, 1) + ' cm', note: () => `Now ${fmt(MM.momentArm(S.angle, S.rPeak), 1)} cm at ${S.angle}°` }
+  ]],
+  ['Tendon', [
+    { id: 'tendonStrain', label: 'Tendon strain at max force', min: 1, max: 12, step: 0.5, out: v => fmt(v, 1) + ' %', note: () => 'Lower = stiffer tendon. Achilles ≈ 10%' }
+  ]],
+  ['Fibre type', [
+    { id: 'pctII', label: 'Type II fibre area', min: 0, max: 100, step: 1, out: v => v + ' %', note: () => 'Biceps ≈ 60% type II' }
+  ]],
+  ['Nervous system', [
+    { id: 'mode', type: 'seg', options: [['vol', 'Voluntary'], ['stim', 'Electrical stimulation']] },
+    { id: 'drive', label: 'Neural drive', min: 0, max: 100, step: 1, out: v => v + ' %', show: () => S.mode === 'vol', note: () => recruitNote() },
+    { id: 'stimHz', label: 'Firing rate (all units)', min: 1, max: 100, step: 1, out: v => v + ' Hz', show: () => S.mode === 'stim', note: () => 'Synchronous, like nerve stimulation' },
+    { id: 'nMU', label: 'Number of motor units', min: 20, max: 600, step: 10, out: v => fmt(v), note: () => 'Same total force, smaller units' }
+  ]],
+  ['Fatigue', [
+    { id: 'fatigue', label: 'Fatigue level', min: 0, max: 100, step: 1, out: v => v + ' %', note: () => 'Type II units fatigue faster' },
+    { type: 'mechs' }
+  ]]
+];
+function recruitNote() {
+  const pool = MM.buildPool(S.nMU, S.pctII);
+  const fat = S.mech.central ? 1 - 0.35 * S.fatigue / 100 : 1;
+  const E = pool.Emax * S.drive / 100 * fat;
+  let k = 0, fmin = Infinity, fmax = 0;
+  for (let i = 0; i < pool.n; i++) { if (E >= pool.RTE[i]) { k++; const f = Math.min(8 + (E - pool.RTE[i]), pool.PFR[i]); fmin = Math.min(fmin, f); fmax = Math.max(fmax, f); } }
+  return k ? `${k} of ${pool.n} units active, firing ${fmt(fmin)}–${fmt(fmax)} Hz` : 'No units recruited';
+}
+function buildControls() {
+  const host = $('ctlHost'); host.innerHTML = '';
+  CTRL.forEach(([g, items]) => {
+    const grp = document.createElement('div'); grp.className = 'grp';
+    grp.innerHTML = `<h2>${g}</h2>`;
+    items.forEach(c => {
+      if (c.type === 'seg') {
+        const d = document.createElement('div'); d.className = 'seg'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Activation mode');
+        c.options.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v; b.id = 'mode-' + v;
+          b.addEventListener('click', () => { S.mode = v; sync(); update(true); }); d.appendChild(b); });
+        grp.appendChild(d); return;
+      }
+      if (c.type === 'check') {
+        const l = document.createElement('label'); l.className = 'check';
+        l.innerHTML = `<input type="checkbox" id="c-${c.id}"><span>${c.label}<small id="n-${c.id}"></small></span>`;
+        l.querySelector('input').addEventListener('change', e => { S[c.id] = e.target.checked; if (S.holdVolume) linkVolume('nSeries'); sync(); update(true); });
+        grp.appendChild(l); return;
+      }
+      if (c.type === 'mechs') {
+        MECHS.forEach(([k, l, s]) => {
+          const el = document.createElement('label'); el.className = 'check';
+          el.innerHTML = `<input type="checkbox" id="m-${k}"><span>${l}<small>${s}</small></span>`;
+          el.querySelector('input').addEventListener('change', e => { S.mech[k] = e.target.checked; sync(); update(true); });
+          grp.appendChild(el);
+        });
+        return;
+      }
+      const d = document.createElement('div'); d.className = 'ctl'; d.id = 'w-' + c.id;
+      d.innerHTML = `<div class="row"><label for="s-${c.id}">${c.label}</label><output id="o-${c.id}" for="s-${c.id}"></output></div>
+        <input type="range" id="s-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"><div class="note" id="n-${c.id}"></div>`;
+      const inp = d.querySelector('input');
+      inp.addEventListener('input', () => { S[c.id] = +inp.value; if (S.holdVolume && (c.id === 'nSeries' || c.id === 'pcsa')) linkVolume(c.id); sync(); update(false); });
+      inp.addEventListener('change', () => update(true));
+      grp.appendChild(d);
+    });
+    host.appendChild(grp);
+  });
+}
+function linkVolume(changed) {
+  const k = MM.SL_OPT * 1e-4;
+  if (changed === 'pcsa') { S.nSeries = Math.round(Math.min(90000, Math.max(20000, MM.VOLUME / S.pcsa / k)) / 100) * 100; }
+  S.pcsa = Math.round(MM.VOLUME / (S.nSeries * k) * 10) / 10;
+}
+function sync() {
+  CTRL.forEach(([, items]) => items.forEach(c => {
+    if (c.type === 'seg') { c.options.forEach(([v]) => $('mode-' + v).setAttribute('aria-pressed', S.mode === v)); return; }
+    if (c.type === 'check') { $('c-' + c.id).checked = !!S[c.id]; $('n-' + c.id).textContent = c.sub(); return; }
+    if (c.type === 'mechs') { MECHS.forEach(([k]) => $('m-' + k).checked = !!S.mech[k]); return; }
+    const inp = $('s-' + c.id); if (+inp.value !== S[c.id]) inp.value = S[c.id];
+    $('o-' + c.id).textContent = c.out(S[c.id]);
+    $('n-' + c.id).textContent = c.note ? c.note() : '';
+    $('w-' + c.id).style.display = c.show && !c.show() ? 'none' : '';
+  }));
+}
+
+// ---------- plotting ----------
+function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
+  return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * p; }
+function ticks(lo, hi, n = 5) { const s = niceStep(hi - lo, n), out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + s * 1e-6; v += s) out.push(+v.toFixed(10)); return out; }
+function niceMax(v) { if (v <= 0) return 1; const s = niceStep(v, 5); return Math.ceil(v * 1.06 / s) * s; }
+function plot(svg, o) {
+  const W = 380, H = o.h || 240, m = { l: 50, r: 14, t: 14, b: 38 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const [x0, x1] = o.x, [y0, y1] = o.y;
+  const sx = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const sy = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  let s = '';
+  (o.bands || []).forEach(b => { s += `<rect x="${sx(b[0])}" y="${m.t}" width="${sx(b[1]) - sx(b[0])}" height="${H - m.t - m.b}" fill="${b[2]}" opacity="${b[3] || .08}"/>`;
+    if (b[4]) s += `<text class="zone" x="${(sx(b[0]) + sx(b[1])) / 2}" y="${m.t + 11}" text-anchor="middle">${b[4]}</text>`; });
+  ticks(x0, x1, o.xt || 6).forEach(v => { s += `<line class="gl" x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${sx(v)}" y="${H - m.b + 14}" text-anchor="middle">${o.xf ? o.xf(v) : v}</text>`; });
+  ticks(y0, y1, o.yt || 5).forEach(v => { s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${m.l - 6}" y="${sy(v) + 3.5}" text-anchor="end">${o.yf ? o.yf(v) : v}</text>`; });
+  if (o.zeroX) s += `<line class="ax" x1="${sx(0)}" x2="${sx(0)}" y1="${m.t}" y2="${H - m.b}" opacity=".5"/>`;
+  s += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/><line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}"/>`;
+  s += `<text class="al" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${o.xl}</text>`;
+  s += `<text class="al" transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  const clipId = 'c' + svg.id;
+  s += `<defs><clipPath id="${clipId}"><rect x="${m.l}" y="${m.t - 2}" width="${W - m.l - m.r}" height="${H - m.t - m.b + 2}"/></clipPath></defs><g clip-path="url(#${clipId})">`;
+  (o.series || []).forEach(se => {
+    if (!se.pts || se.pts.length < 2) return;
+    let d = ''; se.pts.forEach((p, i) => { d += (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); });
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2.2}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round" opacity="${se.op || 1}"/>`;
+  });
+  s += '</g>';
+  (o.vlines || []).forEach(v => { s += `<line x1="${sx(v[0])}" x2="${sx(v[0])}" y1="${m.t}" y2="${H - m.b}" stroke="${v[1]}" stroke-width="1" stroke-dasharray="3 3"/>`; });
+  (o.marks || []).forEach(k => {
+    const X = Math.max(m.l, Math.min(W - m.r, sx(k.x))), Y = Math.max(m.t, Math.min(H - m.b, sy(k.y)));
+    if (k.shape === 'diamond') s += `<path d="M${X} ${Y - 6}L${X + 6} ${Y}L${X} ${Y + 6}L${X - 6} ${Y}Z" fill="${k.c}"/>`;
+    else s += `<circle cx="${X}" cy="${Y}" r="${k.r || 5}" fill="${k.hollow ? 'var(--panel)' : k.c}" stroke="${k.c}" stroke-width="2"/>`;
+    if (k.label) s += `<text class="tk" x="${X + (k.dx || 8)}" y="${Y + (k.dy || -8)}" text-anchor="${k.anchor || 'start'}" style="fill:var(--ink)">${k.label}</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+// ---------- sarcomere drawing ----------
+let slShown = null, tPhase = 0;
+function drawSarc(sl, act) {
+  const svg = $('sarcSvg'), sc = Math.min(185, 840 / Math.max(sl, 0.1)), cx = 450;
+  const z1 = cx - sl / 2 * sc, z2 = cx + sl / 2 * sc;
+  const thin = MM.THIN * sc, thick = MM.THICK * sc, bare = MM.BARE * sc;
+  const tipL = z1 + thin, tipR = z2 - thin;
+  let s = '';
+  // brackets: A band (thick), I band, H zone
+  const thL = cx - thick / 2, thR = cx + thick / 2;
+  const br = (a, b, y, label, up) => `<path class="br" d="M${a} ${y + (up ? 6 : -6)}V${y}H${b}V${y + (up ? 6 : -6)}"/><text x="${(a + b) / 2}" y="${y + (up ? -5 : 14)}" text-anchor="middle">${label}</text>`;
+  s += br(thL, thR, 26, `A band ${MM.THICK.toFixed(1)} µm (constant)`, true);
+  if (sl > MM.THICK + 0.02) { s += br(z1, Math.max(z1, thL), 214, `I band`, false); s += br(Math.min(z2, thR), z2, 214, `I band`, false); }
+  const hz = sl - 2 * MM.THIN;
+  if (hz > 0.03) s += br(tipL, tipR, 228 - 14, `H zone ${hz.toFixed(2)} µm`, false);
+  s += `<line class="mline" x1="${cx}" x2="${cx}" y1="36" y2="196"/>`;
+  // filaments
+  const thinRows = [50, 92, 134, 176], thickRows = [71, 113, 155];
+  thinRows.forEach(y => {
+    s += `<rect class="thin" x="${z1}" y="${y - 2.5}" width="${thin}" height="5" rx="2.5" opacity=".9"/>`;
+    s += `<rect class="thin" x="${tipR}" y="${y - 2.5}" width="${thin}" height="5" rx="2.5" opacity=".9"/>`;
+  });
+  const squash = sl < MM.THICK + MM.ZW;
+  const tL = squash ? z1 + 4 : thL, tR = squash ? z2 - 4 : thR;
+  thickRows.forEach((y, ri) => {
+    s += `<rect class="thick" x="${tL}" y="${y - 4.5}" width="${tR - tL}" height="9" rx="4.5" ${squash ? 'style="fill:var(--accent)"' : ''}/>`;
+    // myosin heads
+    const step = 0.075 * sc;
+    for (let side = -1; side <= 1; side += 2) {
+      for (let x = cx + side * (bare / 2 + 3); side < 0 ? x > thL + 2 : x < thR - 2; x += side * step) {
+        const xx = squash ? cx + (x - cx) * (tR - tL) / (thR - thL) : x;
+        const bound = side < 0 ? xx <= tipL : xx >= tipR;
+        const on = bound && act > 0.02;
+        const tilt = on ? 3 + 2 * Math.sin(tPhase * 9 + xx * 0.13 + ri) * Math.min(1, act) : 0;
+        for (const dy of [-1, 1]) {
+          const y1 = y + dy * 4.5, y2 = y + dy * 12;
+          s += `<line class="head${on ? ' on' : ''}" x1="${xx}" y1="${y1}" x2="${xx - side * (4 + tilt)}" y2="${y2}"/>`;
+        }
+      }
+    }
+  });
+  // Z discs (zigzag)
+  [z1, z2].forEach(zx => { let d = `M${zx} 38`; for (let y = 38, k = 0; y <= 190; y += 8, k++) d += `L${zx + (k % 2 ? 4 : -4)} ${y}`; s += `<path class="z" d="${d}"/>`; });
+  s += `<text x="${z1}" y="208" text-anchor="middle" class="strong">Z</text><text x="${z2}" y="208" text-anchor="middle" class="strong">Z</text>`;
+  // scale bar
+  s += `<line x1="14" x2="${14 + sc}" y1="236" y2="236" stroke="var(--ink)" stroke-width="2"/><text x="${14 + sc / 2}" y="230" text-anchor="middle">1 µm</text>`;
+  svg.innerHTML = s;
+}
+
+// ---------- arm drawing ----------
+function drawArm(c, act) {
+  const svg = $('armSvg');
+  const th = S.angle * Math.PI / 180;
+  const E = { x: 110, y: 186 }, Sh = { x: 110, y: 18 };
+  const fa = 165, dir = { x: Math.sin(th), y: Math.cos(th) };
+  const hand = { x: E.x + dir.x * fa, y: E.y + dir.y * fa };
+  const O = { x: 122, y: 28 };
+  const dIns = S.rPeak * 9.5;
+  const I = { x: E.x + dir.x * dIns, y: E.y + dir.y * dIns };
+  const L = Math.hypot(I.x - O.x, I.y - O.y), ux = (I.x - O.x) / L, uy = (I.y - O.y) / L;
+  const nx = uy, ny = -ux; // normal (points away from bone at 90°)
+  const eq = c.eq, Lmtu = eq.Lmtu, Lt = Lmtu - eq.Lf * Math.cos(eq.alpha);
+  const fBelly = Math.min(0.75, Math.max(0.15, eq.Lf * Math.cos(eq.alpha) / Lmtu));
+  const pStart = (1 - fBelly) * 0.6, pEnd = pStart + fBelly;
+  const P = t => ({ x: O.x + ux * L * t, y: O.y + uy * L * t });
+  const a = P(pStart), b = P(pEnd), mid = P((pStart + pEnd) / 2);
+  const thick = 10 + Math.sqrt(S.pcsa) * 4.5;
+  let s = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  s += `<line class="bone" x1="${Sh.x}" y1="${Sh.y}" x2="${E.x}" y2="${E.y}"/>`;
+  s += `<line class="bone" x1="${E.x}" y1="${E.y}" x2="${hand.x}" y2="${hand.y}"/>`;
+  s += `<line class="tendon" x1="${O.x}" y1="${O.y}" x2="${a.x}" y2="${a.y}"/><line class="tendon" x1="${b.x}" y1="${b.y}" x2="${I.x}" y2="${I.y}"/>`;
+  const c1 = { x: mid.x + nx * thick * 1.5, y: mid.y + ny * thick * 1.5 }, c2 = { x: mid.x - nx * thick * 0.35, y: mid.y - ny * thick * 0.35 };
+  const op = 0.18 + 0.6 * Math.min(1, act);
+  s += `<path class="belly" d="M${a.x} ${a.y}Q${c1.x} ${c1.y} ${b.x} ${b.y}Q${c2.x} ${c2.y} ${a.x} ${a.y}Z" fill="var(--accent)" fill-opacity="${op}"/>`;
+  // fibres at pennation angle relative to line of action
+  const al = eq.alpha, nF = 9;
+  for (let k = 1; k < nF; k++) {
+    const t = pStart + (pEnd - pStart) * k / nF, q = P(t);
+    const off = (Math.sin(Math.PI * k / nF)) * thick * 0.6;
+    const cxq = q.x + nx * off * 0.8, cyq = q.y + ny * off * 0.8;
+    const half = Math.max(5, off * 0.9 + 3);
+    const fx = ux * Math.cos(al) + nx * Math.sin(al), fy = uy * Math.cos(al) + ny * Math.sin(al);
+    const len = al > 0.01 ? half / Math.max(0.35, Math.sin(al) + 0.2) : half * 2.4;
+    s += `<line class="fib" x1="${cxq - fx * len / 2}" y1="${cyq - fy * len / 2}" x2="${cxq + fx * len / 2}" y2="${cyq + fy * len / 2}"/>`;
+  }
+  // moment arm: perpendicular from elbow to line of action
+  const tp = ((E.x - O.x) * ux + (E.y - O.y) * uy), foot = { x: O.x + ux * tp, y: O.y + uy * tp };
+  s += `<line class="marm" x1="${E.x}" y1="${E.y}" x2="${foot.x}" y2="${foot.y}"/>`;
+  s += `<circle class="joint" cx="${E.x}" cy="${E.y}" r="7"/>`;
+  // force arrow at insertion
+  const fr = Math.min(1, c.eq.Ft / Math.max(1, c.d.F0));
+  const al2 = 18 + 60 * fr * Math.min(1, act + 0.001);
+  s += `<line class="force" x1="${I.x}" y1="${I.y}" x2="${I.x - ux * al2}" y2="${I.y - uy * al2}"/>`;
+  s += `<text x="${foot.x + 8}" y="${foot.y + 18}" class="strong">r = ${fmt(c.r, 1)} cm</text>`;
+  s += `<text x="${E.x - 12}" y="${E.y + 4}" text-anchor="end" class="strong">${S.angle}°</text>`;
+  s += `<text x="252" y="40">Tendon ${fmt(Lt, 1)} cm</text><text x="252" y="56">Fibres ${fmt(eq.Lf, 1)} cm</text><text x="252" y="72">Pennation ${fmt(eq.alpha * 180 / Math.PI, 0)}°</text>`;
+  s += `<text x="252" y="92" class="strong">${fmt(c.eq.Ft)} N</text><text x="252" y="108">${fmt(c.eq.Ft * c.r / 100, 1)} N·m at the elbow</text>`;
+  svg.innerHTML = s;
+}
+
+// ---------- tiles ----------
+const TILES = [
+  ['F0', 'Max isometric force', 'N', c => c.d.F0, 0],
+  ['L0', 'Optimal fibre length', 'cm', c => c.d.L0, 1],
+  ['V', 'Max shortening velocity', 'cm/s', c => c.vmaxMus, 0],
+  ['T', 'Peak torque', 'N·m', c => c.peakTorque, 1, c => `at ${c.peakAngle}°`],
+  ['P', 'Max power at set angle', 'W', c => c.pmax, 1],
+  ['R', 'RFD 0–100 ms', 'N/s', (c, s) => s ? s.rfd100 : null, 0]
+];
+function renderTiles() {
+  let h = '';
+  TILES.forEach(([k, label, unit, f, d, extra]) => {
+    const v = f(cur, sim), b = f(baseC, baseS);
+    const rel = b ? (v - b) / Math.abs(b) * 100 : 0;
+    const changed = Math.abs(rel) >= 0.5;
+    const dTxt = changed ? `${rel > 0 ? '▲' : '▼'} ${fmt(Math.abs(rel), 0)}% vs default` : 'default';
+    h += `<div class="tile${changed ? ' changed' : ''}"><div class="k">${label}</div><div class="v">${fmt(v, d)}<small>${unit}</small></div><div class="d">${extra ? extra(cur) + ' · ' : ''}${dTxt}</div></div>`;
+  });
+  $('tiles').innerHTML = h;
+}
+
+// ---------- plots ----------
+function zoneOf(sl) { return sl < 2.6 ? ['asc', 'Ascending limb'] : sl <= 2.8 ? ['pla', 'Plateau'] : ['desc', 'Descending limb']; }
+function renderPlots() {
+  const c = cur;
+  // sarcomere FL
+  plot($('pSLFL'), { x: [1.2, 4.4], y: [0, 1.4], xl: 'Sarcomere length (µm)', yl: 'Force (relative)', xt: 8,
+    bands: [[2.6, 2.8, 'var(--myosin)', .12, 'plateau'], [1.2, 2.6, 'var(--t2)', .04, 'ascending'], [2.8, 4.4, 'var(--accent)', .04, 'descending']],
+    series: [{ pts: c.slPE, c: 'var(--muted)', dash: '2 4', w: 2 }, { pts: c.slFL, c: 'var(--accent)', w: 2.6 }],
+    marks: [{ x: c.eqPassive.sl, y: MM.fL(c.eqPassive.sl), c: 'var(--accent)', hollow: true, r: 4.5 },
+            { x: c.eq.sl, y: MM.fL(c.eq.sl), c: 'var(--accent)', label: fmt(c.eq.sl, 2) + ' µm', anchor: 'end', dx: -9, dy: -9 }] });
+  // muscle FL vs angle
+  const tq = flMode === 'torque', yi = tq ? 2 : 1;
+  const act = c.angFL.map(r => [r[0], r[yi]]), pas = c.angPE.map(r => [r[0], r[yi]]), bas = baseC.angFL.map(r => [r[0], r[yi]]);
+  const ymax = niceMax(Math.max(...act.map(p => p[1]), ...bas.map(p => p[1]), ...pas.map(p => p[1])));
+  const curY = tq ? (c.eq.Ft - c.eqPassive.Ft) * c.r / 100 : (c.eq.Ft - c.eqPassive.Ft);
+  plot($('pMFL'), { x: [0, 150], y: [0, ymax], xl: 'Elbow angle (° flexion)', yl: tq ? 'Torque (N·m)' : 'Force (N)',
+    series: [{ pts: bas, c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: pas, c: 'var(--muted)', dash: '2 4', w: 2 }, { pts: act, c: 'var(--accent)', w: 2.6 }],
+    marks: [{ x: S.angle, y: Math.max(0, curY), c: 'var(--accent)', label: fmt(curY, tq ? 1 : 0) + (tq ? ' N·m' : ' N') }] });
+  // sarcomere FV
+  const bmix = baseC.sarcFV.mix;
+  const xmin = Math.min(c.sarcFV.mix[0][0], bmix[0][0]), xmax = Math.max(c.sarcFV.II.length ? c.sarcFV.II[c.sarcFV.II.length - 1][0] : 0, c.sarcFV.I[c.sarcFV.I.length - 1][0], bmix[bmix.length - 1][0]);
+  plot($('pSFV'), { x: [Math.floor(xmin / 5) * 5, Math.ceil(xmax / 5) * 5], y: [0, 1.6], xl: 'Sarcomere velocity (µm/s, shortening +)', yl: 'Force (relative)', zeroX: true,
+    series: [{ pts: bmix, c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: c.sarcFV.I, c: 'var(--accent)', w: 1.6, op: .85 }, { pts: c.sarcFV.II, c: 'var(--t2)', w: 1.6, op: .85 }, { pts: c.sarcFV.mix, c: 'var(--ink)', w: 2.6 }],
+    marks: [] });
+  // muscle / joint FV
+  const jt = fvMode === 'joint';
+  const mf = jt ? c.jointFV : c.musFV, bf = jt ? baseC.jointFV : baseC.musFV;
+  const fx0 = Math.min(mf[0][0], bf[0][0]), fx1 = Math.max(mf[mf.length - 1][0], bf[bf.length - 1][0]);
+  const fy1 = niceMax(Math.max(...mf.map(p => p[1]), ...bf.map(p => p[1])));
+  const pk = c.pAt;
+  plot($('pMFV'), { x: [fx0, fx1], y: [0, fy1], xl: jt ? 'Elbow angular velocity (°/s, flexion +)' : 'Muscle shortening velocity (cm/s)', yl: jt ? 'Torque (N·m)' : 'Force (N)', zeroX: true,
+    series: [{ pts: bf, c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: mf, c: 'var(--ink)', w: 2.6 }],
+    marks: pk ? [{ x: jt ? pk[2] : pk[0], y: jt ? pk[3] : pk[1], c: 'var(--accent)', shape: 'diamond', label: `${fmt(c.pmax, 0)} W` }] : [] });
+}
+function renderFT(progress) {
+  if (!sim) return;
+  const toPts = (r, upto) => { const pts = []; const n = r.t.length, lim = upto == null ? n : Math.min(n, upto);
+    for (let i = 0; i < lim; i += 4) pts.push([r.t[i] * 1000, r.F[i]]); return pts; };
+  const upto = progress == null ? null : Math.floor(progress * sim.t.length);
+  const ymax = niceMax(Math.max(sim.peak, baseS.peak, 10));
+  const marks = [];
+  if (upto != null && upto > 0) { const i = Math.min(sim.t.length - 1, upto); marks.push({ x: sim.t[i] * 1000, y: sim.F[i], c: 'var(--accent)', r: 4.5 }); }
+  plot($('pFT'), { h: 240, x: [0, 1000], y: [0, ymax], xl: 'Time (ms)', yl: 'Tendon force (N)', xt: 5,
+    bands: [[sim.tOn * 1000, sim.tOff * 1000, 'var(--accent)', .06, S.mode === 'stim' ? `stimulation ${S.stimHz} Hz` : `neural drive ${S.drive}%`]],
+    series: [{ pts: toPts(baseS), c: 'var(--base)', dash: '5 4', w: 1.8 }, { pts: toPts(sim, upto), c: 'var(--accent)', w: 2.2 }], marks });
+  $('ftStats').textContent = `Peak ${fmt(sim.peak)} N · RFD 0–50 ms ${fmt(sim.rfd50)} N/s · 0–100 ms ${fmt(sim.rfd100)} N/s`;
+}
+function renderSarcReadout(sl, slRest, act) {
+  const [cls, name] = zoneOf(sl);
+  const f = MM.fL(sl);
+  $('sarcReadout').innerHTML = `
+    <div class="big">${fmt(sl, 2)}<small> µm</small></div>
+    <div><span class="chip ${cls}">${name}</span></div>
+    <p>Filament overlap allows <b>${fmt(f * 100)}%</b> of maximal active force.</p>
+    ${(sl > 4.32 || sl < 1.3) ? `<p style="color:var(--accent);font-weight:600">Outside the modelled range. ${sl > 4.32 ? 'The filaments no longer overlap, and the passive force is extrapolated beyond the 60% strain Thelen (2003) covers.' : 'The thick filaments are jammed against the Z-discs.'} Fibres this short could not span this joint, so read the forces as indicative only.</p>` : ''}
+    <p>At rest the sarcomere is <b>${fmt(slRest, 2)} µm</b>. ${slRest - sl > 0.02 ? `Stretching the tendon shortens it by <b>${fmt(slRest - sl, 2)} µm</b> during the contraction.` : 'The tendon barely stretches.'}</p>
+    <p><b>${fmt(S.nSeries)}</b> sarcomeres in series shorten together, so the whole fibre is <b>${fmt(sl * S.nSeries * 1e-4, 1)} cm</b>.</p>`;
+}
+
+// ---------- main update ----------
+let pending = null, simTimer = null;
+function update(full) {
+  if (pending) cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => {
+    pending = null;
+    const bKey = S.angle;
+    if (bKey !== baseKey) { const b = clone(DEF); b.angle = S.angle; baseC = MM.curves(b); baseS = MM.simulate(b); baseKey = bKey; }
+    cur = MM.curves(S);
+    renderPlots();
+    clearTimeout(simTimer);
+    const runSim = () => { sim = MM.simulate(S); renderTiles(); renderFT(); };
+    if (full) runSim(); else { renderTiles(); simTimer = setTimeout(runSim, 140); }
+    $('sarcCap').textContent = `During a ${S.mode === 'stim' ? S.stimHz + ' Hz stimulated' : S.drive + '% voluntary'} isometric contraction at ${S.angle}°. Heads in red overlap a thin filament and can form cross-bridges.`;
+    renderSarcReadout(cur.eq.sl, cur.eqPassive.sl, cur.isoAct);
+    drawArm(cur, cur.isoAct);
+    try { window.claude?.hot?.snapshot?.(() => ({ S, flMode, fvMode })); } catch (e) {}
+  });
+}
+// animation loop for sarcomere (smooth transitions, playback)
+function frame(ts) {
+  tPhase = ts / 1000;
+  if (cur) {
+    let target = cur.eq.sl, act = cur.isoAct;
+    if (play && sim) {
+      const p = Math.min(1, (ts - play.start) / play.dur);
+      const i = Math.min(sim.t.length - 1, Math.floor(p * sim.t.length));
+      target = sim.SL[i]; act = sim.A[i];
+      renderFT(p);
+      drawArm({ ...cur, eq: { ...cur.eq, Ft: sim.F[i] } }, act);
+      if (p >= 1) { play = null; $('playBtn').textContent = '▶ Play contraction'; renderFT(); drawArm(cur, cur.isoAct); }
+    }
+    if (!isFinite(target)) target = MM.SL_OPT;
+    slShown = (slShown == null || !isFinite(slShown)) ? target : slShown + (target - slShown) * (play ? 0.6 : 0.18);
+    drawSarc(slShown, act);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- experiments ----------
+const EXPS = [
+  ['Add sarcomeres in series', 'Hold volume constant and go from 47 400 to 70 000. Which curves stretch sideways, and which shrink?', { nSeries: 70000, holdVolume: true }],
+  ['Pennate the fibres', 'Set pennation to 30°. Force along the tendon drops and the belly shortens faster. Does power change? Then raise PCSA, as pennation lets more fibres fit.', { penn: 30 }],
+  ['Give the biceps an Achilles tendon', 'Strain at max force 10%. Watch how fast force rises and where the torque peak sits.', { tendonStrain: 10 }],
+  ['Few motor units, light effort', '30 units at 15% drive. Look at how unsteady the force is, then raise the number of units.', { drive: 15, nMU: 30, mode: 'vol' }],
+  ['From twitch to tetanus', 'Electrical stimulation at 5 Hz. Slide the frequency up and find where the twitches fuse.', { mode: 'stim', stimHz: 5 }],
+  ['All slow fibres', '0% type II. Isometric force is unchanged. Compare max velocity, power and RFD.', { pctII: 0 }],
+  ['A fatigued muscle', 'Fatigue 80%. Which falls most: force, velocity or power? Watch the relaxation. Then switch to stimulation and compare 15 Hz with 80 Hz.', { fatigue: 80, mech: { pi: true, ca: true, xb: true, h: false, central: false } }],
+  ['Is it the lactic acid?', 'Fatigue 100% with only acidosis switched on. How much isometric force is lost?', { fatigue: 100, mech: { pi: false, ca: false, xb: false, h: true, central: false } }]
+];
+function buildExps() {
+  const host = $('experiments');
+  EXPS.forEach(([t, p, set], i) => {
+    const d = document.createElement('div'); d.className = 'exp';
+    d.innerHTML = `<b>${t}</b><p>${p}</p><button class="btn ghost" id="exp-${i}">Set up</button>`;
+    d.querySelector('button').addEventListener('click', () => {
+      S = clone(DEF); Object.assign(S, clone(set)); if (S.holdVolume) linkVolume('nSeries');
+      sync(); update(true); document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    host.appendChild(d);
+  });
+}
+
+// ---------- wiring ----------
+function bindToggle(id, cb) {
+  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb(b.dataset.v); renderPlots(); }));
+}
+bindToggle('flToggle', v => flMode = v);
+bindToggle('fvToggle', v => fvMode = v);
+$('resetBtn').addEventListener('click', () => { S = clone(DEF); sync(); update(true); });
+$('playBtn').addEventListener('click', () => {
+  if (!sim) return;
+  play = { start: performance.now(), dur: 2600 };
+  $('playBtn').textContent = '● Playing (slow motion)';
+});
+$('drawerToggle').addEventListener('click', () => {
+  const c = $('controls'), col = c.classList.toggle('collapsed');
+  $('drawerToggle').setAttribute('aria-expanded', !col); $('drawerChevron').textContent = col ? '▴' : '▾';
+});
+const start = data => {
+  if (data && data.S) { S = data.S; flMode = data.flMode || 'force'; fvMode = data.fvMode || 'muscle';
+    ['flToggle', 'fvToggle'].forEach((id, k) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === (k ? fvMode : flMode)))); }
+  buildControls(); buildExps(); sync(); update(true); requestAnimationFrame(frame);
+};
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

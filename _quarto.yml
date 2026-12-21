@@ -3,6 +3,8 @@ project:
   output-dir: _site
   resources:
     - assets/fonts/
+    # Standalone interactive explorers: plain HTML, rendered by nothing, copied as-is.
+    - tools/*/index.html
 
 website:
   title: "Håvard Hamarsland"
@@ -22,6 +24,8 @@ website:
         href: research.qmd
       - text: Publications
         href: publications.qmd
+      - text: Tools
+        href: tools/index.qmd
       - text: About
         href: about.qmd
   page-footer:
