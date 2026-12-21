@@ -12,6 +12,9 @@
   color: var(--muted); text-decoration: none; padding: 6px 0; margin-bottom: 2px; }
 .site-back:hover { color: var(--accent); }
 .site-back b { font-weight: 700; color: var(--ink); }
+.wip-note { font: 13px var(--font-body); color: var(--muted); line-height: 1.5;
+  border-left: 3px solid var(--accent); padding: 8px 0 8px 12px; margin: 14px 0 0; max-width: 90ch; }
+.wip-note b { color: var(--ink); font-weight: 700; }
 </style>
 <style>
 /* Same bench as the muscle mechanics and endurance explorers: amplifier rack on the left, recordings to the right. */
@@ -62,6 +65,12 @@ h1 span { color: var(--accent); }
     <h1>Action potential <span>explorer</span></h1>
     <p class="lede"><b>Build an excitable cell from its ingredients, then fire it.</b> Add ions, channels and pumps until the cell is balanced and the voltmeter reads a resting potential. Switch to a muscle fibre to follow the signal down the T-tubules to the SR, troponin and the force sensor, and see what each step costs in ATP.</p>
   </header>
+
+  <p class="wip-note"><b>Under construction.</b> This tool is published while I am still
+  checking it. The mechanisms are sound and the numbers are drawn from published data wherever
+  published data exist, but details will change. How the model works, which numbers are measured,
+  which are assumptions and where it is known to be wrong is set out at the foot of this page.</p>
+
 
 <style>
 aside.controls { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 14px 14px; }

@@ -11,6 +11,9 @@
   color: var(--muted); text-decoration: none; padding: 6px 0; margin-bottom: 2px; }
 .site-back:hover { color: var(--accent); }
 .site-back b { font-weight: 700; color: var(--ink); }
+.wip-note { font: 13px var(--font-body); color: var(--muted); line-height: 1.5;
+  border-left: 3px solid var(--accent); padding: 8px 0 8px 12px; margin: 14px 0 0; max-width: 90ch; }
+.wip-note b { color: var(--ink); font-weight: 700; }
 </style>
 <style>
 
@@ -192,6 +195,12 @@ table.races td.m { font-family: var(--font-mono); }
     <h1>Endurance performance <span>explorer</span></h1>
     <p class="lede"><b>From heart to finish line.</b> VO2max is built from the Fick equation. Threshold and economy turn it into speed or power. Grey dashed lines show the default athlete so you can see what changed.</p>
   </header>
+
+  <p class="wip-note"><b>Under construction.</b> This tool is published while I am still
+  checking it. The mechanisms are sound and the numbers are drawn from published data wherever
+  published data exist, but details will change. How the model works, which numbers are measured,
+  which are assumptions and where it is known to be wrong is set out at the foot of this page.</p>
+
 
   <div class="layout">
     <aside class="controls" id="controls" aria-label="Model controls">

@@ -22,6 +22,12 @@ Three interactive models of things I teach. Every slider feeds one underlying mo
 :::
 :::
 
+::: {.hh-panel}
+[Under construction]{.hh-overline .red}
+
+These tools are published while I am still working on them. Each has been checked against published data, and each page sets out its own assumptions, so the mechanisms and the broad numbers should hold. Details will change, some of the finer numbers are still assumptions rather than measurements, and the wording is still being sharpened. If you find something wrong, I would be glad to hear it: [{{< var links.email_text >}}]({{< var links.email >}}).
+:::
+
 ::: {.hh-grid-3}
 ::: {.hh-panel .hh-card}
 [01 · Strength]{.hh-card-label}
