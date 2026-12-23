@@ -29,7 +29,7 @@ website:
       - text: About
         href: about.qmd
   page-footer:
-    left: "© 2026 Håvard Hamarsland · Text CC BY 4.0 · Photos © University of Inland Norway"
+    left: "© 2026 Håvard Hamarsland · Text CC BY 4.0 · Photos © University of Inland Norway · No cookies, anonymous visit counts with [GoatCounter](https://www.goatcounter.com)"
     right: "[ORCID](https://orcid.org/0000-0002-7343-2774) · [Source on GitHub](https://github.com/HavardHamarsland/website) · Last updated {{< var updated >}}"
 
 format:
@@ -39,7 +39,9 @@ format:
       dark: [default, styles/theme-dark.scss, styles/rules.scss]
     respect-user-color-scheme: true
     css: assets/fonts/fonts.css
-    include-after-body: _includes/site-js.html
+    include-after-body:
+      - _includes/site-js.html
+      - _includes/analytics.html
     toc: false
     anchor-sections: false
     smooth-scroll: true
