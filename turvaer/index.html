@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Turvær</title>
+<meta name="theme-color" content="#123c52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turvær">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE: varm og rolig, som en god turkamerat som kan værkart. Store bokstaver, ingen dikkedarer.
+   IDEA: et turkart over Norge der hvert turområde lyser opp etter hvor godt været blir.
+   PICTURE: Norgeskartet med fargede prikker – grå-blått regn til gyllen sol – og de tre beste nummerert.
+   COLOUR and TYPE: fjordblå flate, gyllen sol-skala, signaloransje som eneste aksent. Barlow (vegskilt-aktig).
+   LAYOUT: funn øverst, dagstripe, kart, liste. Fast fanelinje nederst. To kolonner på store skjermer. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#13212b;--mute:#52646f;--line:#dde4e8;--card:#f3f6f7;--fjord:#123c52;--sea:#d9e9f1;--land:#eef2ea;--land2:#f6f7f4;--coast:#96ab9f;--accent-ink:#b93f00;--warn:#fff4d6;--kidbg:#e3f0fb;--kidink:#1b4f7a;--openbg:#e4f1e2;--openink:#1f5a24;--wc1:#b9c4cb;--wc2:#aab6be;--wc3:#8e9ca6;--wc4:#7d8b95;--wc5:#6f7d87;--wsnow:#5fa8e0;--dot:#13212b;--fjord-ink:#f2f7f9;--accent:#ff6b1a;--s5:#f2a900;--s4:#f7d56a;--s3:#d3dbd6;--s2:#8fa9bf;--s1:#4f6478;--f-head:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1820;--ink:#e8eef2;--mute:#9fb1bc;--line:#23353f;--card:#12232d;--fjord:#0d2a39;--sea:#0a1d28;--land:#1b313d;--land2:#142630;--coast:#3f5f6d;--accent-ink:#ff8a45;--warn:#3a2f10;--kidbg:#16344a;--kidink:#a9d1f2;--openbg:#173222;--openink:#a6dba9;--wc1:#c9d2d8;--wc2:#c3ccd2;--wc3:#b4bec5;--wc4:#a9b4bc;--wc5:#a3aeb6;--wsnow:#dff1ff;--dot:#0b1820}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1820;--ink:#e8eef2;--mute:#9fb1bc;--line:#23353f;--card:#12232d;--fjord:#0d2a39;--sea:#0a1d28;--land:#1b313d;--land2:#142630;--coast:#3f5f6d;--accent-ink:#ff8a45;--warn:#3a2f10;--kidbg:#16344a;--kidink:#a9d1f2;--openbg:#173222;--openink:#a6dba9;--wc1:#c9d2d8;--wc2:#c3ccd2;--wc3:#b4bec5;--wc4:#a9b4bc;--wc5:#a3aeb6;--wsnow:#dff1ff;--dot:#0b1820}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f-body);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:24px}h3{font-size:19px}
+a{color:var(--accent-ink)}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--fjord);color:var(--fjord-ink);padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;display:flex;align-items:center;gap:12px}
+.brand{font-family:var(--f-head);font-weight:700;font-size:26px;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+.status{margin-left:auto;font-size:14px;opacity:.85;text-align:right;line-height:1.25}
+.iconbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:transparent;color:var(--fjord-ink);cursor:pointer}
+.iconbtn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.iconbtn.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 24px}
+.view[hidden]{display:none}
+.banner{background:var(--warn);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:16px}
+/* Turvær */
+.tv{display:grid;gap:16px;grid-template-areas:"find" "days" "map" "chips" "list"}
+.tv .find{grid-area:find}.tv .days{grid-area:days}.tv .mapwrap{grid-area:map}.tv .chips{grid-area:chips}.tv .list{grid-area:list}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--card);margin:0 0 10px}
+.mode button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgb(0 0 0/.12)}
+.row .tip{color:var(--ink);font-size:15px}
+.kicker{font-size:15px;color:var(--mute);margin:0 0 4px;font-weight:500}
+.find h1 button{all:unset;cursor:pointer}
+.find .sub{margin:8px 0 0;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.also{margin:10px 0 0;font-size:16px;color:var(--mute)}
+.also button{background:none;border:0;padding:4px 0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-weight:600;font-size:15px;white-space:nowrap;color:#13212b}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.day{flex:none;width:68px;min-height:88px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 4px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer}
+.day b{font-family:var(--f-head);font-size:18px}.day small{font-size:13px;color:var(--mute)}
+.day .bar{width:36px;height:8px;border-radius:4px;margin-top:4px}
+.day .conf{font-size:11px;letter-spacing:2px;color:var(--mute)}
+.day[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.mapwrap{position:relative;height:clamp(320px,56vh,600px);background:var(--sea);border-radius:20px;overflow:hidden}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.seg{position:absolute;top:10px;left:10px;right:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;z-index:2;max-width:440px;padding:4px;border-radius:999px;background:var(--bg);box-shadow:0 2px 10px rgb(0 0 0/.12)}
+.seg button{min-height:40px;padding:4px 2px;border-radius:999px;border:0;background:transparent;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--fjord);color:var(--fjord-ink);border-color:var(--fjord)}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;font-size:12px;z-index:2;max-width:calc(100% - 20px)}
+.legend span{padding:2px 8px;border-radius:999px;color:#13212b;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:var(--card);cursor:pointer;border:0;width:100%;text-align:left}
+.row .ic svg{width:40px;height:40px;display:block}.row .nm{font-family:var(--f-head);font-size:20px;display:block;line-height:1.15}
+.row .n{font-family:var(--f-head);font-size:22px;color:var(--mute);text-align:center}
+.row h3{font-size:19px}.row p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.row .wx{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.row .wx svg{width:36px;height:36px}
+.row .nums{font-size:14px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.score{font-family:var(--f-head);font-weight:700;font-size:18px;min-width:44px;text-align:center;border-radius:10px;padding:4px 6px;color:#13212b}
+.empty{padding:20px;border-radius:16px;background:var(--card);color:var(--mute)}
+/* Område */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 4px;border:0;background:none;color:var(--accent-ink);font-weight:600;cursor:pointer}
+.ahead{display:grid;gap:8px;margin:4px 0 14px}
+.meta{color:var(--mute);font-size:16px}
+.note{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:16px;margin:8px 0}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 14px}
+.dc{flex:none;width:92px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:8px;display:grid;justify-items:center;gap:2px;font-size:14px;cursor:pointer}
+.dc svg{width:40px;height:40px}.dc b{font-family:var(--f-head);font-size:17px}
+.dc .t{font-weight:600;font-size:16px}.dc small{color:var(--mute);white-space:nowrap}
+.dc[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.dc.low{border-style:dashed}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 18px}
+.fact{background:var(--card);border-radius:14px;padding:10px 12px}
+.fact small{display:block;color:var(--mute);font-size:14px}.fact b{font-size:18px}
+.fact p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.alert{border-left:6px solid;border-radius:10px;padding:10px 12px;background:var(--card);margin:0 0 8px;font-size:16px}
+.sec{margin:22px 0 0}.sec h2{margin:0 0 8px}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px}
+.item b{font-size:17px}.item p{margin:2px 0 6px;font-size:16px}
+.item .acts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;align-items:center}
+.kid{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--kidbg);color:var(--kidink)}
+.trip .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.trip .th small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.trip .best{font-size:15px;color:var(--mute);margin:0 0 8px}.trip.focus{box-shadow:0 0 0 3px var(--accent) inset}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent-ink);text-decoration:underline;font-size:15px;cursor:pointer}
+.later{margin-top:12px}.later summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--accent-ink)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.links a{display:block;background:var(--card);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.links a b{display:block;color:var(--accent-ink)}.links a span{font-size:15px;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:0;background:var(--accent);color:#1a0d05;font-weight:700;font-size:17px;cursor:pointer}
+.ghost{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+/* Jakt */
+.jhead{display:grid;gap:10px;margin:0 0 16px}
+.open{display:flex;flex-wrap:wrap;gap:6px}
+.open span{background:var(--openbg);color:var(--openink);border-radius:999px;padding:3px 10px;font-weight:600;font-size:15px}
+.tl{margin:6px 0 0}
+.tl h3{margin:18px 0 6px}
+.months{display:grid;grid-template-columns:minmax(110px,32%) minmax(0,1fr);font-size:12px;color:var(--mute)}
+.months div:last-child{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.trow{display:grid;grid-template-columns:minmax(110px,32%) minmax(0,1fr);align-items:center;gap:0;padding:6px 0;border-top:1px solid var(--line)}
+.trow .lab{font-size:15px;line-height:1.25;padding-right:8px}.trow .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:22px;background:var(--card);border-radius:6px}
+.track i{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--fjord)}
+.track i.on{background:var(--accent)}
+.track .now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+/* Turbok */
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);margin:6px 0 14px}
+.logs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;background:var(--card);border-radius:16px;padding:10px;border:0;width:100%;text-align:left;cursor:pointer}
+.log .ph{width:84px;height:84px;border-radius:12px;background:var(--land) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.log b{font-size:18px}.log p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+/* Ark (skjema og dialog) */
+.sheet{position:fixed;inset:0;z-index:50;background:rgb(5 15 20/.55);display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:22px}}
+.form{display:grid;gap:12px;margin-top:12px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.form input,.form select,.form textarea{font:inherit;font-size:17px;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.form textarea{min-height:90px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.types{display:flex;gap:6px}.types button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.types button[aria-pressed=true]{background:var(--fjord);color:var(--fjord-ink);border-color:var(--fjord)}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:6px}
+.preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px}
+/* Om */
+.prose{max-width:68ch}.prose p,.prose li{font-size:17px}
+.scale{display:grid;gap:6px;margin:10px 0}.scale div{display:flex;gap:10px;align-items:center}
+/* Faner */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:8px 0 10px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;min-height:60px}
+.tabs a svg{width:26px;height:26px}
+.tabs a[aria-current=page]{color:var(--accent-ink)}
+.foot{font-size:14px;color:var(--mute);margin:26px 0 0}
+@media(min-width:960px){
+  .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"map find" "map days" "map chips" "map list";align-items:start;column-gap:28px}
+  .mapwrap{position:sticky;top:84px;height:calc(100vh - 190px);min-height:520px}
+}
+@media(max-width:600px){.row{grid-template-columns:34px minmax(0,1fr) auto;padding:10px}.row .ic svg{width:34px;height:34px}.row .nums{display:none}.status{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21" cy="10" r="5" fill="#f2a900"/><path d="M2 27 12 12l5 7 4-5 9 13z" fill="#f2f7f9"/><path d="M12 12l2.6 3.9-2.6-1.2-2.4 1.6z" fill="#123c52"/></svg>Turvær</div>
+  <div class="status" id="status">Fra Stange</div>
+  <button class="iconbtn" id="refresh" aria-label="Oppdater værdata"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+</header>
+
+<main>
+  <div class="banner" id="netmsg" hidden></div>
+
+  <section class="view" id="v-turvaer" aria-label="Turvær">
+    <div class="tv">
+      <div class="find" id="find"><p class="kicker">Beste turvær</p><h1>Henter vær for hele Norge …</h1></div>
+      <div class="days" id="days" role="group" aria-label="Velg dag"></div>
+      <div class="mapwrap">
+        <div class="seg" id="reach" role="group" aria-label="Avstand fra Stange">
+          <button data-r="1" aria-label="Innen 1 time">1 time</button><button data-r="2" aria-label="Innen 2 timer">2 timer</button><button data-r="4" aria-label="Innen 4 timer">4 timer</button><button data-r="alle">Hele landet</button>
+        </div>
+        <svg id="map" role="img" aria-label="Kart over Norge. De tre beste områdene for valgt dag er nummerert."></svg>
+        <div class="legend" aria-hidden="true">
+          <span style="background:var(--s5)">Strålende</span><span style="background:var(--s4)">Fint</span><span style="background:var(--s3)">Greit</span><span style="background:var(--s2)">Grått</span><span style="background:var(--s1);color:#fff">Ruskevær</span>
+        </div>
+      </div>
+      <div class="chips" id="acts" role="group" aria-label="Hva vil du gjøre">
+        <button data-a="alle">Alt</button><button data-a="tur">Tur</button><button data-a="ski">Ski</button><button data-a="fiske">Fiske</button><button data-a="jakt">Jakt</button><button data-a="kultur">Kultur</button><button data-a="nordlys">Nordlys</button><button data-a="barn">Med barnebarna</button>
+      </div>
+      <div class="list"><div class="mode" id="mode" role="group" aria-label="Visning"><button data-m="vaer" aria-pressed="true">Vær per område</button><button data-m="turer" aria-pressed="false">Turforslag</button></div><ol class="rank" id="rank"></ol></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-omr" hidden aria-label="Område"></section>
+
+  <section class="view" id="v-jakt" hidden aria-label="Jakttider">
+    <div class="jhead">
+      <p class="kicker">Jakttider</p>
+      <h1 id="jtitle">Hva er åpent i dag?</h1>
+      <div class="open" id="jopen"></div>
+      <div class="chips" id="jreg" role="group" aria-label="Landsdel">
+        <button data-j="sor" aria-pressed="true">Sør-Norge og Nordland</button><button data-j="nord" aria-pressed="false">Troms og Finnmark*</button>
+      </div>
+    </div>
+    <div class="tl" id="jtl"></div>
+    <p class="foot">Jakttidene gjelder 1. april 2022 – 31. mars 2028, fastsatt av Miljødirektoratet. Elg, hjort, rådyr og bever bare der kommunen har åpnet for jakt, og grunneier kan sette strengere regler. Kortet du kjøper gjelder. *Også Narvik, Evenes og nordre del av Hamarøy. <a href="https://www.miljodirektoratet.no/globalassets/alle-tema/jakt-felling-og-fangst/jakt--og-fangsttider-2022-2028_a3.pdf" target="_blank" rel="noopener">Se plakaten fra Miljødirektoratet</a>.</p>
+  </section>
+
+  <section class="view" id="v-turbok" hidden aria-label="Turbok">
+    <p class="kicker">Turbok</p>
+    <h1 id="ltitle">Turene dine</h1>
+    <div class="stats" id="lstats"></div>
+    <button class="cta" id="lnew"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ny tur</button>
+    <ul class="logs" id="logs" style="margin-top:16px"></ul>
+    <div class="bk">
+      <button class="ghost" id="lexport">Lagre sikkerhetskopi</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Hent sikkerhetskopi<input type="file" id="limport" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="foot">Turboka lagres bare på denne telefonen. Ta en sikkerhetskopi av og til, og lagre den i Filer eller send den på e-post til deg selv.</p>
+  </section>
+
+  <section class="view prose" id="v-om" hidden aria-label="Om Turvær">
+    <p class="kicker">Om appen</p>
+    <h1>Slik virker Turvær</h1>
+    <p>Appen viser hvor været blir best de neste dagene i 33 turområder, og har nesten 150 turer og aktiviteter – fra langrenn på Sjusjøen til isfiske etter røye på Flaksjøen og skreifiske i Lofoten. Mange av fisketipsene i fjellet er hentet fra fjellstyrenes egne sider, med lenke til kilden. Når du åpner den, henter den ferskt værvarsel fra Meteorologisk institutt (høyst hver halvtime) og regner ut hvor godt været passer for hver tur, dag for dag. Bare turer som er i sesong vises; jaktturer følger de eksakte jakttidene.</p>
+    <p>Scoren (0–100) gjelder dagtid kl. 8–20 og starter på 100. Den trekker for nedbør, vind, skyer, sterk kulde, varme, tåke og torden – men ulikt for ulike turer. En topptur trenger klarvær for utsikten, en skitur vil ha kaldt og tørt, båt og isfiske tåler lite vind, mens fiske og jakt bryr seg lite om skyer. Nordlys måles på kveldshimmelen. Museer og kultur passer i all slags vær og kommer høyere opp når det er ruskevær. Listen blander litt på rekkefølgen så du ser flere typer turer, ikke bare fem rypejakter på rad.</p>
+    <div class="scale">
+      <div><span class="score" style="background:var(--s5)">80+</span>Strålende</div>
+      <div><span class="score" style="background:var(--s4)">65</span>Fint</div>
+      <div><span class="score" style="background:var(--s3)">50</span>Greit</div>
+      <div><span class="score" style="background:var(--s2)">35</span>Grått</div>
+      <div><span class="score" style="background:var(--s1);color:#fff">0</span>Ruskevær</div>
+    </div>
+    <p><b>Hvor langt frem kan man stole på det?</b> Varselet går omtrent ti dager frem. De tre første dagene er ganske sikre (●●●), dag fire til seks middels (●●○), og resten er bare en pekepinn (●○○). Når appen velger «beste turvindu», teller de usikre dagene litt mindre.</p>
+    <p><b>Kjøretider</b> er omtrentlige anslag fra Stange, uten pauser og ferger.</p>
+    <p><b>Steder, hytter og fiskeplasser</b> er håndplukket. Sjekk alltid fiskekort, åpningstider og lokale regler – særlig for laks, der elver kan være stengt fra år til år.</p>
+    <h2 style="margin-top:22px">Kilder</h2>
+    <ul>
+      <li>Værvarsel og farevarsler: <a href="https://api.met.no" target="_blank" rel="noopener">MET Norway</a> (Meteorologisk institutt), lisens <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Appen regner om varselet til en egen score.</li>
+      <li>Jakttider: Miljødirektoratet, forskrift for 2022–2028.</li>
+      <li>Kartgrunnlag: Natural Earth (fritt tilgjengelig), forenklet.</li>
+      <li>Sol og måne regnes ut i appen.</li>
+    </ul>
+    <div class="bk"><button class="ghost" id="clearcache">Tøm værlageret</button></div>
+    <p class="foot" id="ver"></p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Hovedmeny">
+  <a href="#turvaer" data-v="turvaer"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="11" r="5"/><path d="M12 2v2M3 11h2M5.6 4.6l1.4 1.4M18.4 4.6 17 6"/><path d="M11 26h13a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.6A3.8 3.8 0 0 0 11 26z" style="fill:var(--bg)"/></svg>Turvær</a>
+  <a href="#jakt" data-v="jakt"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28V17M16 17c-4 0-7-3-8-8M8 9V4M8 9 4 7M8 13 4 12M16 17c4 0 7-3 8-8M24 9V4M24 9l4-2M24 13l4-1"/><circle cx="16" cy="19" r="2.5"/></svg>Jakt</a>
+  <a href="#turbok" data-v="turbok"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 6h9a3 3 0 0 1 3 3v18a3 3 0 0 0-3-3H5zM27 6h-7a3 3 0 0 0-3 3v18a3 3 0 0 1 3-3h7z"/></svg>Turbok</a>
+  <a href="#om" data-v="om"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><path d="M16 14v8M16 10v.5"/></svg>Om</a>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="cl" d="M8 26h15a5.5 5.5 0 0 0 0-11 7.5 7.5 0 0 0-14.3 2A4.6 4.6 0 0 0 8 26z"/>
+    <g id="sn"><circle cx="16" cy="16" r="6" fill="#f2a900"/><g stroke="#f2a900" stroke-width="2.2" stroke-linecap="round"><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M7.5 24.5l2-2M22.5 9.5l2-2"/></g></g>
+    <symbol id="w-sun" viewBox="0 0 32 32"><use href="#sn"/></symbol>
+    <symbol id="w-fair" viewBox="0 0 32 32"><g transform="translate(-3 -3) scale(.9)"><use href="#sn"/></g><use href="#cl" transform="translate(9 9) scale(.68)" style="fill:var(--wc1)"/></symbol>
+    <symbol id="w-partly" viewBox="0 0 32 32"><g transform="translate(-2 -4) scale(.85)"><use href="#sn"/></g><use href="#cl" transform="translate(2 3) scale(.95)" style="fill:var(--wc2)"/></symbol>
+    <symbol id="w-cloud" viewBox="0 0 32 32"><use href="#cl" transform="translate(-1 -1)" style="fill:var(--wc3)"/></symbol>
+    <symbol id="w-showers" viewBox="0 0 32 32"><g transform="translate(-3 -5) scale(.8)"><use href="#sn"/></g><use href="#cl" transform="translate(1 -2) scale(.92)" style="fill:var(--wc3)"/><path d="M12 26l-1.5 4M19 26l-1.5 4" stroke="#2f80c9" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="w-rain" viewBox="0 0 32 32"><use href="#cl" transform="translate(0 -4)" style="fill:var(--wc4)"/><path d="M10 25l-1.5 4.5M16 25l-1.5 4.5M22 25l-1.5 4.5" stroke="#2f80c9" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="w-snow" viewBox="0 0 32 32"><use href="#cl" transform="translate(0 -4)" style="fill:var(--wc3)"/><g style="fill:var(--wsnow)"><circle cx="10" cy="27" r="1.8"/><circle cx="16" cy="29" r="1.8"/><circle cx="22" cy="27" r="1.8"/></g></symbol>
+    <symbol id="w-sleet" viewBox="0 0 32 32"><use href="#cl" transform="translate(0 -4)" style="fill:var(--wc3)"/><path d="M11 25l-1.5 4.5" stroke="#2f80c9" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="27.5" r="1.8" style="fill:var(--wsnow)"/></symbol>
+    <symbol id="w-fog" viewBox="0 0 32 32"><g style="stroke:var(--wc3)" stroke-width="2.8" stroke-linecap="round"><path d="M5 11h22M3 17h22M7 23h22"/></g></symbol>
+    <symbol id="w-thunder" viewBox="0 0 32 32"><use href="#cl" transform="translate(0 -4)" style="fill:var(--wc5)"/><path d="M17 20l-5 7h4l-2 5 6-8h-4l2-4z" fill="#f2a900"/></symbol>
+    <symbol id="w-none" viewBox="0 0 32 32"><circle cx="16" cy="16" r="3" style="fill:var(--line)"/></symbol>
+  </defs>
+</svg>
+
+<script src="map.js"></script>
+<script src="data.js"></script>
+<script src="trips.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

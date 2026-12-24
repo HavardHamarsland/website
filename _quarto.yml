@@ -5,6 +5,8 @@ project:
     - assets/fonts/
     # Standalone interactive explorers: plain HTML, rendered by nothing, copied as-is.
     - tools/*/index.html
+    # Turvær, the friluftsliv app for Dad: plain files, copied as-is, not linked anywhere, kept out of search engines.
+    - turvaer/
 
 website:
   title: "Håvard Hamarsland"
